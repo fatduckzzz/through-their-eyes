@@ -21,7 +21,7 @@
   }
 
   var hud=document.getElementById('hud'), prog=document.getElementById('prog');
-  var order=['hero','choose','brief','w','b','c','f','e','m','g','t','sunset','flamingo','voices','twist','evidence','charts','lab','wins','palette','done'];
+  var order=['hero','choose','brief','w','b','c','f','e','m','g','t','sunset','flamingo','voices','twist','evidence','charts','browse','lab','wins','done'];
   var state={type:null,hidden:false,baseline:5,post:5,confidence:null,moment:null,open:"",recorded:false,
              shirt:null,frictions:0,correct:0,guesses:0,openedUp:null};
   var twTimer=null;

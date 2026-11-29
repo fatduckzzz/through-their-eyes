@@ -1,4 +1,4 @@
-/* Small helpers shared by the chart wall, the palette studio and the research chart.
+/* Small helpers shared by the chart wall, the Browse chapter and the research chart.
    ES5, no dependencies. */
 var TTEUI = (function () {
   'use strict';
@@ -37,9 +37,6 @@ var TTEUI = (function () {
     return (n === 1 ? '1 colour pair loses much of its difference' : n + ' colour pairs lose much of their difference') + ' for at least one type of colour vision' +
       (nHigh ? '; ' + (nHigh === n && n > 1 ? 'all of them' : nHigh + ' of them') + ' become nearly identical.' : '; none become nearly identical.') + tail;
   }
-  /* A heads-up tier next to the audited rule (the rule itself stays exactly as frozen). It lists category colours whose
-     hue merges for some type of colour vision but that a lightness difference of 18 to 32 still separates: fine on big
-     areas, easy to confuse on small marks or a dim screen. Capped at three, and only for colours that cover real area. */
   /* the result summary: a short title, one muted line, and small chips with a shape so colour is never the only cue */
   function chip(kind, text) { return '<span class="chip ' + kind + '"><i aria-hidden="true"></i>' + text + '</span>'; }
   function summaryHtml(n, nHigh, nSoft, extra) {
@@ -55,70 +52,6 @@ var TTEUI = (function () {
       if (extra.close) chips.push(chip('cl', extra.close + (extra.close === 1 ? ' pair already too close for everyone' : ' pairs already too close for everyone')));
     }
     return '<span class="sum-t">' + title + '</span>' + (sub ? '<span class="sum-s">' + sub + '</span>' : '') + (chips.length ? '<span class="sum-chips">' + chips.join('') + '</span>' : '');
-  }
-  var SOFT = { share: 0.0006, chroma: 18, lmax: 32, cap: 3 };
-  function softPairs(res) {
-    var C = CVDAnalyse.CONFIG, hard = {};
-    res.findings.forEach(function (f) { hard[[f.hexA, f.hexB].sort().join('|')] = 1; });
-    var cols = res.colours.filter(function (c) { var l = CVD.rgb2lab(c.rgb[0], c.rgb[1], c.rgb[2]); return Math.sqrt(l[1] * l[1] + l[2] * l[2]) > 18 && c.share >= SOFT.share; });
-    var out = [];
-    for (var i = 0; i < cols.length; i++) for (var j = i + 1; j < cols.length; j++) {
-      var a = cols[i], b = cols[j]; if (hard[[a.hex, b.hex].sort().join('|')]) continue;
-      var la = CVD.rgb2lab(a.rgb[0], a.rgb[1], a.rgb[2]), lb = CVD.rgb2lab(b.rgb[0], b.rgb[1], b.rgb[2]);
-      if (CVD.chromaDelta(la, lb) <= C.ORIGINAL_CHROMA_MIN) continue;
-      var types = [], light = 1e9, sim = {};
-      TYPES.forEach(function (tp) {
-        var sa = CVD.simulate(a.rgb, tp), sb = CVD.simulate(b.rgb, tp); sim[tp] = [CVDAnalyse.rgb2hex(sa), CVDAnalyse.rgb2hex(sb)];
-        var xa = CVD.rgb2lab(sa[0], sa[1], sa[2]), xb = CVD.rgb2lab(sb[0], sb[1], sb[2]);
-        var sc = CVD.chromaDelta(xa, xb), sl = CVD.lightDelta(xa, xb);
-        if (sc < SOFT.chroma && sl >= C.SIM_LIGHT_SAFE && sl < SOFT.lmax) { types.push(tp); if (sl < light) light = sl; }
-      });
-      if (types.length) out.push({ a: a.hex, b: b.hex, types: types, sev: 'soft', sim: sim, light: light });
-    }
-    out.sort(function (p, q) { return p.light - q.light; });
-    return out.slice(0, SOFT.cap);
-  }
-  /* turn a raw CVDAnalyse finding into the shape pairLi expects */
-  function fromRun(f) {
-    var sim = {};
-    TYPES.forEach(function (x) { sim[x] = [CVDAnalyse.rgb2hex(CVDAnalyse.simulate(f.a, x)), CVDAnalyse.rgb2hex(CVDAnalyse.simulate(f.b, x))]; });
-    return { a: f.hexA, b: f.hexB, types: f.types, sev: f.severity, sim: sim };
-  }
-  /* Shrink to w x h by averaging the source pixels in each output pixel (the step the batch audit uses in
-     Node). canvas drawImage() samples instead, which gave a different result on 8 of the 120 audit charts.
-     Flattened on white; above 16 million pixels it falls back to drawImage. */
-  function scaleForAnalysis(im, w, h) {
-    var W = im.naturalWidth, H = im.naturalHeight;
-    var big = W * H > 16e6;
-    var c = document.createElement('canvas'); c.width = big || (w === W && h === H) ? w : W; c.height = big || (w === W && h === H) ? h : H;
-    var cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
-    if (big) { cx.drawImage(im, 0, 0, w, h); return cx.getImageData(0, 0, w, h); }
-    cx.drawImage(im, 0, 0);
-    if (w === W && h === H) return cx.getImageData(0, 0, W, H);
-    var src = cx.getImageData(0, 0, W, H).data, out = new Uint8ClampedArray(w * h * 4);
-    for (var y = 0; y < h; y++) {
-      var y0 = Math.floor(y * H / h), y1 = Math.max(y0 + 1, Math.floor((y + 1) * H / h));
-      for (var x = 0; x < w; x++) {
-        var xa = Math.floor(x * W / w), xb = Math.max(xa + 1, Math.floor((x + 1) * W / w));
-        var r = 0, g = 0, b = 0, n = 0;
-        for (var yy = y0; yy < y1; yy++) for (var xx = xa; xx < xb; xx++) { var i = (yy * W + xx) * 4; r += src[i]; g += src[i + 1]; b += src[i + 2]; n++; }
-        var o = (y * w + x) * 4; out[o] = r / n; out[o + 1] = g / n; out[o + 2] = b / n; out[o + 3] = 255;
-      }
-    }
-    return new ImageData(out, w, h);
-  }
-  /* decode a File/Blob to a canvas (longest side <= 1000, flattened on white) and run the checker */
-  function analyseImage(file, done, fail) {
-    if (!file || !/^image\//.test(file.type) || typeof CVDAnalyse === 'undefined') { fail(); return; }
-    var url = URL.createObjectURL(file), im = new Image();
-    im.onerror = function () { URL.revokeObjectURL(url); fail(); };
-    im.onload = function () {
-      var s = Math.min(1, 1000 / Math.max(im.naturalWidth, im.naturalHeight));
-      var w = Math.max(1, Math.round(im.naturalWidth * s)), h = Math.max(1, Math.round(im.naturalHeight * s));
-      var res = CVDAnalyse.run(scaleForAnalysis(im, w, h), w, h, []);
-      done({ url: url, name: file.name, colours: res.colours.length, overloaded: !!res.colourOverloaded, findings: res.findings.map(fromRun), soft: softPairs(res) });
-    };
-    im.src = url;
   }
   /* grouped bar chart into an <svg>. groups: [{label, values:[v for each TYPE], texts:[optional label]}]
      Every bar = colour + pattern + printed value. Sizes itself to the svg's box so text stays readable on phones. */
@@ -158,5 +91,5 @@ var TTEUI = (function () {
     svg.innerHTML = s;
   }
   return { NAMES: NAMES, TYPES: TYPES, FILL: FILL, PAT: PAT, esc: esc, $: $, typeList: typeList, reduced: reduced,
-           pairLi: pairLi, foundText: foundText, summaryHtml: summaryHtml, eyeSev: eyeSev, fromRun: fromRun, analyseImage: analyseImage, groupedBars: groupedBars };
+           pairLi: pairLi, foundText: foundText, summaryHtml: summaryHtml, eyeSev: eyeSev, groupedBars: groupedBars };
 })();

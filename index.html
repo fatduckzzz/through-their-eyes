@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="An interactive data story about colour vision deficiency: live a day through Alex's eyes, then see real charts, real numbers and a palette tool through four pairs of eyes." />
+<meta name="description" content="An interactive data story about colour vision deficiency: live a day through Alex's eyes, then see real charts and real numbers through four pairs of eyes." />
 <meta name="theme-color" content="#08080b" />
 <meta property="og:title" content="Through Their Eyes" />
 <meta property="og:description" content="Live a day through colour-blind eyes, then look at real charts the way they do." />
@@ -16,7 +16,7 @@
      CJK falls back to the system stack, which is preinstalled on every target OS. -->
 <link rel="stylesheet" href="style.css?v=8">
 <link rel="stylesheet" href="style2.css?v=8">
-<link rel="stylesheet" href="style3.css?v=30">
+<link rel="stylesheet" href="style3.css?v=32">
 </head>
 <body data-vision="normal" data-arm="n">
 
@@ -93,12 +93,14 @@
       <div class="tn-menu"><button data-go="voices">Real voices<small>Small things, again and again</small></button><button data-go="twist">What the videos skip<small>The cure that is not</small></button></div>
     </div>
     <div class="tn-item" data-group="numbers"><button class="tn-top" data-go="evidence"><b>The Numbers</b><small>Who is affected</small></button></div>
-    <div class="tn-item" data-group="charts"><button class="tn-top" data-go="charts"><b>The Charts</b><small>Four pairs of eyes</small></button></div>
+    <div class="tn-item has-menu" data-group="charts">
+      <button class="tn-top" aria-haspopup="true" aria-expanded="false"><b>The Charts<svg class="chev" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true" focusable="false"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></b><small>Four pairs of eyes</small></button>
+      <div class="tn-menu"><button data-go="charts">The audit<small>Three charts up close, then 120</small></button><button data-go="browse">Browse the 120<small>Every chart, every pair of eyes</small></button></div>
+    </div>
     <div class="tn-item has-menu" data-group="fix">
       <button class="tn-top" aria-haspopup="true" aria-expanded="false"><b>The Fix<svg class="chev" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true" focusable="false"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></b><small>Design that works</small></button>
       <div class="tn-menu"><button data-go="lab">Accessibility lab<small>Same eyes, better design</small></button><button data-go="wins">Real-world fixes<small>Before and after</small></button></div>
     </div>
-    <div class="tn-item" data-group="palette"><button class="tn-top" data-go="palette"><b>Palette</b><small>Build and check</small></button></div>
     <div class="tn-item" data-group="epilogue"><button class="tn-top" data-go="done"><b>Epilogue</b><small>What you can do</small></button></div>
   </nav>
 </header>
@@ -128,12 +130,6 @@
       <input class="wipe-range" id="wipeRange" type="range" min="0" max="100" value="100" aria-label="Compare typical vision with deuteranopia">
       <p class="wipe-cap">Nothing about the map changed. Only the eyes did. <span class="wipe-credit">Map: Transport for London. The right-hand side is a simulation of deuteranopia.</span></p>
       <div class="stat-strip"><div><b>8%</b><span data-i="hero.s1"></span></div><div><b>4.1%</b><span data-i="hero.s2"></span></div><div><b>300M+</b><span data-i="hero.s3"></span></div></div>
-      <div class="hero-data" id="heroData">
-        <span class="hd-k">A first look at the data</span>
-        <h3 id="hdHead"></h3>
-        <svg id="heroDataChart" viewBox="0 0 640 200" role="img" aria-labelledby="heroDataChartT heroDataChartD"></svg>
-        <p class="hd-note">Each bar is the share of 120 charts, drawn at random from Our World in Data, with at least one pair of colours that loses much of its difference for that type of colour vision. “Nearly identical” means the simulated colours differ by almost nothing (any type). A flag is a warning, not proof that a reader fails. <a href="method.html" target="_blank" rel="noopener">How this was measured</a></p>
-      </div>
       <p class="hero-note" data-i="hero.note"></p>
       <div class="source-panel hero-sources">
         <div class="source-label" data-i="sources.key"></div>
@@ -1080,7 +1076,7 @@
 
         <div class="winsrc" style="margin-top:18px"><a href="https://zh.wikipedia.org/zh-hans/%E8%BB%8A%E7%AB%99%E7%B7%A8%E8%99%9F" target="_blank" rel="noopener" data-i="wins.cn.src1"></a><span class="dotsep">&#183;</span><a href="https://gjyk.ijournals.cn/gjyken/article/pdf/20230923" target="_blank" rel="noopener" data-i="wins.cn.src2"></a><span class="dotsep">&#183;</span><a href="https://www.moe.gov.cn/jyb_xxgk/gk_gbgg/moe_0/moe_9/moe_34/tnull_40.html" target="_blank" rel="noopener" data-i="wins.cn.src3"></a><span class="arr">&#8599;</span></div>
       </div>
-      <button class="btn" data-go="palette">Build a palette that works →</button>
+      <button class="btn" data-go="done">What you can do →</button>
     </div>
   </section>
 
@@ -1217,7 +1213,7 @@
     <div class="wrap" style="max-width:1000px">
       <div class="kicker"><span class="secnum">07</span> Chapter 2 · The charts</div>
       <h2 class="title" style="margin-top:14px">The same chart, through four pairs of eyes.</h2>
-      <p class="lede">We ran the checker behind our palette tool on real charts from Our World in Data: three studied up close, then a random sample of 120. Scroll, and the eyes change.</p>
+      <p class="lede">We ran a colour-collision checker on real charts from Our World in Data: three studied up close, then a random sample of 120. Scroll, and the eyes change.</p>
     </div>
     <div id="storyHost"></div>
     <div class="wrap" style="max-width:1000px">
@@ -1239,59 +1235,46 @@
         </ul>
         <div class="data-links"><a href="data/chart-audit-sample.csv" download>Download the 120-chart data (CSV)</a><a href="method.html" target="_blank" rel="noopener">Method and limits</a></div>
       </div>
-      <button class="btn" data-go="lab">Now: what actually helps →</button>
+      <button class="btn" data-go="browse">Browse all 120 charts →</button>
     </div>
   </section>
 
-  <section class="screen" id="palette" data-hud="0" data-eye="normal">
-    <div class="wrap">
-      <div class="kicker"><span class="secnum">11</span> Palette studio</div>
-      <h2 class="title" style="margin-top:14px">Build a palette that survives.</h2>
-      <p class="lede">You have seen what other people’s charts look like through their eyes. Now it is your chart, your colours and your reader.</p>
-      <div class="pal-story" id="palStory">
-        <ol class="pal-steps" id="palSteps"><li data-act="1"><b>1</b><span>See</span></li><li data-act="2"><b>2</b><span>Fix</span></li><li data-act="3"><b>3</b><span>Add a cue</span></li><li data-act="4"><b>4</b><span>Your turn</span></li></ol>
-        <div class="pal-act"><h3 id="palActT"></h3><p id="palActP"></p><div class="pal-act-btns"><button class="btn ghost" id="palBack" type="button">← Back</button><button class="btn" id="palNext" type="button"></button></div></div>
+  <section class="screen" id="browse" data-hud="0">
+    <div class="wrap" style="max-width:1100px">
+      <div class="kicker"><span class="secnum">07</span> Chapter 2 · Browse the 120</div>
+      <h2 class="title" style="margin-top:14px">All 120 charts. Pick a chart. Change the eyes.</h2>
+      <p class="lede">Every chart from the random sample, as Our World in Data published it. Choose a pair of eyes and the whole wall changes. Open a chart to see which pairs of colours the checker flagged, as those eyes see them.</p>
+      <div class="br-controls">
+        <div class="br-group" role="group" aria-label="Pair of eyes"><span class="br-gl">Seeing as</span>
+          <button type="button" class="br-pill" data-br-eye="normal" aria-pressed="true">Typical vision</button><button type="button" class="br-pill" data-br-eye="protan" aria-pressed="false">Protanopia</button><button type="button" class="br-pill" data-br-eye="deutan" aria-pressed="false">Deuteranopia</button><button type="button" class="br-pill" data-br-eye="tritan" aria-pressed="false">Tritanopia</button></div>
+        <div class="br-group" role="group" aria-label="Kind of chart"><span class="br-gl">Kind</span><span id="brKinds"></span></div>
+        <div class="br-group" role="group" aria-label="Result"><span class="br-gl">Result</span><span id="brStats"></span></div>
       </div>
-      <div class="pal-layout">
-        <div class="pal-card pal-edit">
-          <h3>Your colours</h3>
-          <div class="pal-presets"><button class="wchip" data-preset="Okabe–Ito" aria-pressed="true">Okabe–Ito</button><button class="wchip" data-preset="Tol bright" aria-pressed="false">Tol bright</button><button class="wchip" data-preset="IBM" aria-pressed="false">IBM</button><button class="wchip" data-preset="Tableau 10" aria-pressed="false">Tableau 10</button><button class="wchip" data-preset="ColorBrewer Set1" aria-pressed="false">ColorBrewer Set1</button><button class="wchip" data-preset="Red / green" aria-pressed="false">Red / green (demo)</button></div>
-          <ul id="palList"></ul>
-          <button id="palAdd" type="button">+ Add a colour</button>
-        </div>
-        <div class="pal-card pal-sim">
-          <h3>What each pair of eyes sees</h3>
-          <p class="pal-hint">Shown as typical vision. Click a row to see what each type sees in the chart below. <span class="pal-count" id="palCount"></span></p>
-          <div id="palSim"></div>
-          <label class="audit-fix"><input type="checkbox" id="palFix" /><span>Add a second cue (a pattern on every colour)</span></label>
-          <div class="pal-found" id="palFound"></div>
-          <ul id="palPairs"></ul>
-          <div class="pal-demo"><p class="pal-cap" id="palCap"></p><svg id="palChart" viewBox="0 0 560 190" role="img" aria-label="A bar chart drawn with your palette, shown through the selected pair of eyes"></svg></div>
+      <p class="br-count" id="brCount" aria-live="polite"></p>
+      <div class="br-viewer" id="brViewer" hidden role="region" aria-label="Chart viewer">
+        <div class="br-vtop"><span class="br-vkind" id="brVKind"></span><span class="br-vnav"><button type="button" id="brPrev" class="br-nb">← Previous</button><button type="button" id="brNext" class="br-nb">Next →</button><button type="button" id="brClose" class="br-nb">Close</button></span></div>
+        <div class="br-vbody">
+          <div class="br-vimg"><img id="brVImg" alt="" /></div>
+          <div class="br-vside"><h3 id="brVTitle"></h3><a id="brVLink" href="#" target="_blank" rel="noopener">Our World in Data ↗</a>
+            <p class="br-vsum" id="brVSum"></p><ul class="audit-pairs" id="brVPairs"></ul></div>
         </div>
       </div>
-      <div class="pal-upload">
-        <h3>Or check a chart of your own</h3>
-        <p class="lede">Pick a chart, a slide or a screenshot. The same checker looks for colour pairs that collapse and shows you where.</p>
-        <label class="btn audit-upload"><span>Choose an image</span><input type="file" id="mineFile" accept="image/*" hidden /></label>
-        <p class="audit-note">The image is read in your browser. Nothing is uploaded or stored.</p>
-        <div class="audit-eyes" role="group" aria-label="Pair of eyes">
-        <span class="audit-eyes-l">Seeing as</span>
-        <button class="aeye" data-eye-btn="normal">Typical vision</button><button class="aeye" data-eye-btn="protan">Protanopia</button><button class="aeye" data-eye-btn="deutan">Deuteranopia</button><button class="aeye" data-eye-btn="tritan">Tritanopia</button>
-      </div>
-        <div class="audit-stage audit-mine-out" id="mineOut" hidden>
-          <figure class="audit-fig"><div class="audit-imgwrap"><img id="mineImg" class="audit-img" alt="" /></div></figure>
-          <div class="audit-panel"><h3 id="mineFound"></h3><ul class="audit-pairs" id="minePairs"></ul><p class="audit-fixnote" id="mineNote"></p></div>
-        </div>
-
-      </div>
-      <button class="btn pal-finish" data-go="done">Finish: what you can do →</button>
-      <p class="pal-small"><a class="audit-fulltool" href="https://fatduckzzz.github.io/through-their-eyes-palette/" target="_blank" rel="noopener">standalone version of this tool</a></p>
+      <ul class="br-grid" id="brGrid" data-eye="normal"></ul>
+      <ul class="limits">
+        <li>A flag is not proof that a reader fails. The checker has not been validated against people with colour vision deficiency, and it does not see direct labels, patterns or other second cues.</li>
+        <li>One publisher and one house style: this is not “all charts”. Many of its charts label lines directly, which can rescue a flagged pair.</li>
+        <li>Maps use sequential colour scales that the checker may over-flag, which is why the wall can be filtered by kind.</li>
+        <li>Reading colours from a picture is imperfect: it can miss very small legend classes and overlapping lines, so “not flagged” does not mean “safe”.</li>
+        <li>The pictures are shown through the same standard colour-vision filter used elsewhere in this story. They are a simulation, not what any one person sees.</li>
+      </ul>
+      <div class="data-links"><a href="data/chart-audit-sample.csv" download>Download the 120-chart data (CSV)</a><a href="method.html" target="_blank" rel="noopener">Method and limits</a></div>
+      <button class="btn" data-go="lab">Now: what actually helps →</button>
     </div>
   </section>
 
   <section class="screen" id="done" data-hud="0">
     <div class="wrap">
-      <div class="kicker"><span class="secnum">12</span> Epilogue</div>
+      <div class="kicker"><span class="secnum">11</span> Epilogue</div>
       <h2 data-i-html="done.title"></h2>
       <p class="lede" data-i="done.lede"></p>
       <div class="spectrum"><i style="background:#ff5b4a"></i><i style="background:#ff8a4c"></i><i style="background:#ffd86b"></i><i style="background:#7fd36b"></i><i style="background:#19c2c2"></i><i style="background:#46a6ff"></i><i style="background:#9b6bff"></i></div>
@@ -1312,11 +1295,11 @@
             <li>The colour-vision filters and simulations shown on screen</li>
             <li>The scroll-driven chart chapter, the patterned charts and the prevalence chart</li>
             <li>The chart-audit method, code and open data (<a href="method.html">method</a>, <a href="data/chart-audit-sample.csv" download>CSV</a>)</li>
-            <li>The palette studio and the colour-collision checker</li>
+            <li>The colour-collision checker behind the audit (open code, not an interactive tool here)</li>
             <li>The page design, animation and all example illustrations</li>
           </ul></div>
           <div><h4>Used, with credit</h4><ul>
-            <li>Charts: <a href="https://ourworldindata.org" target="_blank" rel="noopener">Our World in Data</a>, CC BY 4.0, each linked in the data file</li>
+            <li>Charts: <a href="https://ourworldindata.org" target="_blank" rel="noopener">Our World in Data</a>, CC BY 4.0, each linked in the data file and on its card in Browse the 120</li>
             <li>Prevalence: Birch 2012; Gao 2023; Colour Blind Awareness</li>
             <li>Dichromacy simulation: Brettel, Viénot and Mollon 1997, constants from libDaltonLens</li>
             <li>Transit map in the opening comparison: Transport for London</li>
@@ -1336,18 +1319,19 @@
 <script src="cvd.js?v=7"></script>
 <script src="analyse.js?v=7"></script>
 <script src="audit-data.js?v=8"></script>
-<script src="app.js?v=12"></script>
-<script src="shared.js?v=16"></script>
-<script src="nav.js?v=8"></script>
+<script src="app.js?v=13"></script>
+<script src="shared.js?v=17"></script>
+<script src="nav.js?v=9"></script>
 <script src="hero.js?v=9"></script>
 <script src="sample-data.js?v=3"></script>
 <script src="story.js?v=10"></script>
-<script src="research.js?v=10"></script>
-<script src="palette.js?v=19"></script>
+<script src="research.js?v=11"></script>
+<script src="browse-data.js?v=1"></script>
+<script src="browse.js?v=1"></script>
 <script src="scenes.js?v=2"></script>
 <script src="scenes2.js?v=3"></script>
 <script src="extras.js?v=3"></script>
-<script src="fx.js?v=6"></script>
+<script src="fx.js?v=7"></script>
 <script src="lens.js?v=1"></script>
 </body>
 </html>

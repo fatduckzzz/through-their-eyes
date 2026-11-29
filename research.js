@@ -42,36 +42,4 @@
   if (window.TTE_APP) TTE_APP.onShow(function (id) { if (id === 'evidence') go(); });
   window.addEventListener('resize', function () { clearTimeout(window.__prevRz); window.__prevRz = setTimeout(function () { if (sec.classList.contains('active')) draw(); }, 180); });
   draw();
-
-  /* ---- opening screen: the random-sample result, before the story begins ---- */
-  var hd = document.getElementById('heroDataChart');
-  function drawHeroData() {
-    if (!hd || typeof SAMPLE === 'undefined') return;
-    var P = function (k) { return Math.round(100 * k / SAMPLE.n); };
-    var head = document.getElementById('hdHead');
-    if (head) head.textContent = P(SAMPLE.any) + '% of ' + SAMPLE.n + ' randomly drawn charts hold a pair of colours that is much harder to tell apart for some kind of colour vision.' + (SAMPLE.high ? ' ' + P(SAMPLE.high) + '% hold a pair that becomes nearly identical.' : '');
-    var rows = [['At least one type', SAMPLE.any, '#ffb24a', 'url(#pat-vert)'], ['Nearly identical', SAMPLE.high || 0, '#e9e4d8', 'url(#pat-vert)'], ['Protanopia', SAMPLE.protan, '#ff5b4a', 'url(#pat-hatch)'], ['Deuteranopia', SAMPLE.deutan, '#7fd36b', 'url(#pat-dots)'], ['Tritanopia', SAMPLE.tritan, '#46a6ff', 'url(#pat-cross)']];
-    var box = hd.getBoundingClientRect().width, W = box > 200 ? Math.round(box) : 640, narrow = W < 520;
-    var labW = narrow ? 0 : 150, left = labW + 6, right = 118, rowH = narrow ? 54 : 44, plotW = W - left - right, H = rows.length * rowH + 14, s = '';
-    s += '<title id="heroDataChartT">Share of 120 random charts with a collapsing colour pair</title><desc id="heroDataChartD">' + rows.map(function (r) { return r[0] + ' ' + r[1] + ' of ' + SAMPLE.n + ' charts'; }).join('; ') + '</desc>';
-    rows.forEach(function (r, i) {
-      var y = i * rowH + 6, bh = 24, by = y + (narrow ? 22 : 8), w = Math.max(3, plotW * r[1] / SAMPLE.n);
-      if (narrow) s += '<text x="0" y="' + (y + 14) + '" class="hl">' + r[0] + '</text>'; else s += '<text x="' + labW + '" y="' + (by + 17) + '" text-anchor="end" class="hl">' + r[0] + '</text>';
-      s += '<g class="hbar" style="transition-delay:' + (i * 110) + 'ms"><rect x="' + left + '" y="' + by + '" width="' + w + '" height="' + bh + '" rx="3" fill="' + r[2] + '"/><rect x="' + left + '" y="' + by + '" width="' + w + '" height="' + bh + '" rx="3" fill="' + r[3] + '"/></g>';
-      s += '<text x="' + (left + w + 10) + '" y="' + (by + 17) + '" class="hv">' + P(r[1]) + '%<tspan class="hc"> ' + r[1] + '/' + SAMPLE.n + '</tspan></text>';
-    });
-    hd.setAttribute('viewBox', '0 0 ' + W + ' ' + H); hd.innerHTML = s;
-  }
-  function animHeroData() {
-    var box = document.getElementById('heroData'); if (!box) return;
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    box.classList.add('hd-anim'); box.classList.remove('hd-in');
-    if ('IntersectionObserver' in window) {
-      var o = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { box.classList.add('hd-in'); o.disconnect(); } }); }, { threshold: .35 });
-      o.observe(box);
-    } else box.classList.add('hd-in');
-  }
-  drawHeroData(); animHeroData();
-  window.addEventListener('resize', function () { clearTimeout(window.__hdRz); window.__hdRz = setTimeout(drawHeroData, 180); });
-  if (window.TTE_APP) TTE_APP.onShow(function (id) { if (id === 'hero') { drawHeroData(); animHeroData(); } });
 })();

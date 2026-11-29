@@ -5,7 +5,7 @@
   var nav = document.getElementById('topnav'); if (!nav) return;
   var GROUP = { hero: 'intro', choose: 'prologue', brief: 'prologue', w: 'prologue', b: 'prologue', c: 'prologue', f: 'prologue', e: 'prologue',
                 m: 'prologue', g: 'prologue', t: 'prologue', sunset: 'prologue', flamingo: 'prologue', twist: 'people', evidence: 'numbers',
-                charts: 'charts', voices: 'people', lab: 'fix', wins: 'fix', palette: 'palette', done: 'epilogue' };
+                charts: 'charts', browse: 'charts', voices: 'people', lab: 'fix', wins: 'fix', done: 'epilogue' };
   function setActive(id) {
     var g = GROUP[id] || 'intro';
     [].forEach.call(nav.querySelectorAll('.tn-item'), function (it) { it.classList.toggle('on', it.getAttribute('data-group') === g); });

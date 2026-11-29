@@ -73,7 +73,7 @@
   /* ---- chapter wipe: five colour bars sweep across when the story changes chapter ---- */
   var GROUP = { hero: 'intro', choose: 'prologue', brief: 'prologue', w: 'prologue', b: 'prologue', c: 'prologue', f: 'prologue', e: 'prologue',
                 m: 'prologue', g: 'prologue', t: 'prologue', sunset: 'prologue', flamingo: 'prologue', twist: 'people', evidence: 'numbers',
-                charts: 'charts', voices: 'people', lab: 'fix', wins: 'fix', palette: 'palette', done: 'epilogue' };
+                charts: 'charts', browse: 'charts', voices: 'people', lab: 'fix', wins: 'fix', done: 'epilogue' };
   if (!reduce) {
     var wipe = document.createElement('div'); wipe.id = 'fxWipe'; wipe.setAttribute('aria-hidden', 'true');
     wipe.innerHTML = '<i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i>';
