@@ -115,7 +115,7 @@
       <div class="hero-cta"><button class="btn" data-go="choose" data-i="hero.cta"></button><button class="btn ghost" id="heroScroll" type="button">See what they see</button></div>
       <div class="scroll-cue"><span>Scroll</span><i></i></div>
     </div>
-    <div class="marquee" aria-hidden="true"><div class="mq-track"><span><b>8%</b> of men of European ancestry</span><i></i><span><b>4.11%</b> of male Chinese undergraduates</span><i></i><span><b>300M+</b> people worldwide</span><i></i><span><b>120</b> charts drawn at random</span><i></i><span><b>43%</b> held a pair of colours that collapse</span><i></i><span><b>1</b> day, eight small decisions</span><i></i><span><b>8%</b> of men of European ancestry</span><i></i><span><b>4.11%</b> of male Chinese undergraduates</span><i></i><span><b>300M+</b> people worldwide</span><i></i><span><b>120</b> charts drawn at random</span><i></i><span><b>43%</b> held a pair of colours that collapse</span><i></i><span><b>1</b> day, eight small decisions</span><i></i></div></div>
+    <div class="marquee" aria-hidden="true"><div class="mq-track"><span><b>8%</b> of men of European ancestry</span><i></i><span><b>4.11%</b> of male Chinese undergraduates</span><i></i><span><b>300M+</b> people worldwide</span><i></i><span><b>120</b> charts drawn at random</span><i></i><span><b>45%</b> held a pair of colours that collapse</span><i></i><span><b>1</b> day, eight small decisions</span><i></i><span><b>8%</b> of men of European ancestry</span><i></i><span><b>4.11%</b> of male Chinese undergraduates</span><i></i><span><b>300M+</b> people worldwide</span><i></i><span><b>120</b> charts drawn at random</span><i></i><span><b>45%</b> held a pair of colours that collapse</span><i></i><span><b>1</b> day, eight small decisions</span><i></i></div></div>
     <div class="hero-b">
       <h2>Same picture. Two pairs of eyes.</h2>
       <p class="lede">Drag the handle. On the left, a transit map as most people see it. On the right, the same map as someone with deuteranopia sees it. Try to follow each line from end to end.</p>
@@ -1223,7 +1223,7 @@
     <div class="wrap" style="max-width:1000px">
       <div class="wall-summary">
         <h3>Beyond three charts: a random sample of 120</h3>
-        <p class="s" id="sampleIntro">We drew 120 charts at random from Our World in Data’s public chart list. The checker’s thresholds were frozen first; the checker was run once.</p>
+        <p class="s" id="sampleIntro">We drew 120 charts at random from Our World in Data’s public chart list. This is our second sample: checking the first one showed that the checker was missing the colours of thin lines, so we fixed how images are read (not the checker) and drew a new one. The thresholds were frozen first; the checker was run once. <a href="method.html" target="_blank" rel="noopener">What went wrong the first time</a></p>
         <div class="num-cards sample-cards">
           <div class="numc"><b data-sample="all"></b><span data-sample-t="all"></span><em data-sample-e="all"></em></div>
           <div class="numc"><b data-sample="stacked"></b><span data-sample-t="stacked"></span><em data-sample-e="stacked"></em></div>
@@ -1235,6 +1235,7 @@
           <li>A flag is not proof that a reader fails. The checker has not been validated against people with colour vision deficiency.</li>
           <li>One publisher and one house style: this is not “all charts”. Many of its charts also label lines directly, which can rescue a flagged pair. That is not measured here.</li>
           <li>Maps use sequential colour scales that the checker may over-flag, which is why results are split by kind.</li>
+          <li>Reading colours from a picture is imperfect: in a check of 30 of these charts the checker found every colour a reader needs in 21. It still misses very small legend classes and overlapping lines.</li>
         </ul>
         <div class="data-links"><a href="data/chart-audit-sample.csv" download>Download the 120-chart data (CSV)</a><a href="method.html" target="_blank" rel="noopener">Method and limits</a></div>
       </div>
@@ -1334,12 +1335,12 @@
 <script src="i18n.js?v=12"></script>
 <script src="cvd.js?v=7"></script>
 <script src="analyse.js?v=7"></script>
-<script src="audit-data.js?v=7"></script>
+<script src="audit-data.js?v=8"></script>
 <script src="app.js?v=12"></script>
 <script src="shared.js?v=16"></script>
 <script src="nav.js?v=8"></script>
 <script src="hero.js?v=9"></script>
-<script src="sample-data.js?v=2"></script>
+<script src="sample-data.js?v=3"></script>
 <script src="story.js?v=10"></script>
 <script src="research.js?v=10"></script>
 <script src="palette.js?v=19"></script>

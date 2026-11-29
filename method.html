@@ -51,11 +51,14 @@
 
   <h2>How the sample was drawn</h2>
   <ol>
-    <li><b>Frame.</b> Every chart listed in the Our World in Data sitemap (<span id="mFrame">4,292</span> charts), minus the 27 already used to try the checker.</li>
+    <li><b>Frame.</b> Every chart listed in the Our World in Data sitemap (<span id="mFrame">4,292</span> charts), minus the 30 charts used to try the checker and the 120 charts of the first audit (see below).</li>
     <li><b>Draw.</b> The list was shuffled with a seeded generator (seed <code id="mSeed">20261119</code>). We walked down it, fetching each chart's PNG, until 120 were kept. Only <span id="mSkip">1</span> was skipped.</li>
-    <li><b>Instrument.</b> The checker's files and thresholds were written to a frozen snapshot <b>before</b> any of the 120 was analysed, and the analysis refuses to run if they change.</li>
+    <li><b>Instrument.</b> The checker's files and thresholds were frozen on 18 November, and the way images are read (up to 1000 pixels, pixels averaged when shrinking, the publisher's logo masked) was written down <b>before</b> this sample was drawn. The analysis refuses to run if any of them change.</li>
     <li><b>Analysis.</b> Fixed in advance: share of charts with at least one flagged pair, overall and by type of colour vision and by chart kind, with Wilson 95% intervals. Nothing was tuned afterwards.</li>
   </ol>
+
+  <h2>The first audit, and why there are two</h2>
+  <p>We first drew 120 charts on 18 November (seed 20261119), froze the thresholds and ran the checker once: <b id="mFirstN"></b>. Checking that audit afterwards showed three problems, none of them in the thresholds. The colour reading, which shrank every chart to 480 pixels, missed the colours of thin lines: in a check of 30 charts it found every colour a reader needs in 7, and in none of 11 line charts. The publisher's logo was counted as a chart colour. And the browser tool, which shrank images a different way from the audit, flagged 43 of the same 120 charts instead of 51. We changed only how images are read; the checker and its thresholds were not touched. Then we wrote the protocol, drew a fresh sample and ran it once. That is the sample reported here. The first audit's data stay on this page, and its charts are not in the second sample.</p>
 
   <h2>What the checker does</h2>
   <p>It reads the pixels of a chart, finds the main colours used for categories, simulates what each colour looks like under protanopia, deuteranopia and tritanopia, and flags a pair when two colours that were clearly different become nearly the same and lightness cannot tell them apart. Each flag is graded: <i>nearly identical</i> when the simulated colour difference is under 13, otherwise <i>harder to tell apart</i>. It runs entirely in your browser; the same code powers the palette studio.</p>
@@ -70,6 +73,7 @@
     <li>The checker has <b>not</b> been validated against people with colour vision deficiency. A flag is a warning, not proof that a reader fails.</li>
     <li>One publisher, one house style. This is not “all charts”.</li>
     <li>The checker reads pixels. Sequential map scales and dense charts may be over-flagged, which is why results are split by chart kind.</li>
+    <li>Reading the colours is automated and imperfect. In a check of 30 of the 120 charts (by one reader who knew which colours had been found) every colour a reader needs was found in 21. Very small legend classes, overlapping lines and some sequential classes are still missed.</li>
     <li>Whether a direct label or another second cue rescues a flagged pair is <b>not</b> measured. Many charts label their lines directly.</li>
   </ol>
 
@@ -77,11 +81,12 @@
   <p>Every row links to its source chart. Charts are © Our World in Data, CC BY 4.0.</p>
   <div class="m-dl">
     <a href="data/chart-audit-sample.csv" download>120-chart random sample (CSV)</a>
+    <a class="alt" href="data/chart-audit-first-sample.csv" download>First audit, 120 charts (CSV)</a>
     <a class="alt" href="data/chart-audit-trial-set.csv" download>30-chart trial set (CSV)</a>
   </div>
   <p style="margin-top:14px;font-size:13px;color:var(--mute)">The trial set was picked by hand to try the checker and is <b>not</b> a sample. Three of its charts appear up close in the story.</p>
 </main>
-<script src="sample-data.js"></script>
+<script src="sample-data.js?v=3"></script>
 <script>
 (function () {
   if (typeof SAMPLE === 'undefined') return;
@@ -89,6 +94,7 @@
   document.getElementById('mFrame').textContent = SAMPLE.frame.toLocaleString('en-US');
   document.getElementById('mSeed').textContent = SAMPLE.seed;
   document.getElementById('mSkip').textContent = SAMPLE.skipped;
+  if (SAMPLE.first) document.getElementById('mFirstN').textContent = SAMPLE.first.any + ' of ' + SAMPLE.first.n + ' had at least one flagged pair (' + pct(SAMPLE.first.any, SAMPLE.first.n) + '%, interval ' + SAMPLE.first.ci[0] + '–' + SAMPLE.first.ci[1] + '%)';
   document.getElementById('mBig').innerHTML =
     '<div><b>' + pct(SAMPLE.any, SAMPLE.n) + '%</b><span>of ' + SAMPLE.n + ' random charts have at least one flagged pair (' + SAMPLE.any + ' of ' + SAMPLE.n + ')</span></div>' +
     '<div><b>' + SAMPLE.ci[0] + '–' + SAMPLE.ci[1] + '%</b><span>95% interval for that share</span></div>' +
