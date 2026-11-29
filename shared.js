@@ -84,17 +84,38 @@ var TTEUI = (function () {
     TYPES.forEach(function (x) { sim[x] = [CVDAnalyse.rgb2hex(CVDAnalyse.simulate(f.a, x)), CVDAnalyse.rgb2hex(CVDAnalyse.simulate(f.b, x))]; });
     return { a: f.hexA, b: f.hexB, types: f.types, sev: f.severity, sim: sim };
   }
-  /* decode a File/Blob to a canvas (longest side <= 480, flattened on white) and run the checker */
+  /* Shrink to w x h by averaging the source pixels in each output pixel (the step the batch audit uses in
+     Node). canvas drawImage() samples instead, which gave a different result on 8 of the 120 audit charts.
+     Flattened on white; above 16 million pixels it falls back to drawImage. */
+  function scaleForAnalysis(im, w, h) {
+    var W = im.naturalWidth, H = im.naturalHeight;
+    var big = W * H > 16e6;
+    var c = document.createElement('canvas'); c.width = big || (w === W && h === H) ? w : W; c.height = big || (w === W && h === H) ? h : H;
+    var cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
+    if (big) { cx.drawImage(im, 0, 0, w, h); return cx.getImageData(0, 0, w, h); }
+    cx.drawImage(im, 0, 0);
+    if (w === W && h === H) return cx.getImageData(0, 0, W, H);
+    var src = cx.getImageData(0, 0, W, H).data, out = new Uint8ClampedArray(w * h * 4);
+    for (var y = 0; y < h; y++) {
+      var y0 = Math.floor(y * H / h), y1 = Math.max(y0 + 1, Math.floor((y + 1) * H / h));
+      for (var x = 0; x < w; x++) {
+        var xa = Math.floor(x * W / w), xb = Math.max(xa + 1, Math.floor((x + 1) * W / w));
+        var r = 0, g = 0, b = 0, n = 0;
+        for (var yy = y0; yy < y1; yy++) for (var xx = xa; xx < xb; xx++) { var i = (yy * W + xx) * 4; r += src[i]; g += src[i + 1]; b += src[i + 2]; n++; }
+        var o = (y * w + x) * 4; out[o] = r / n; out[o + 1] = g / n; out[o + 2] = b / n; out[o + 3] = 255;
+      }
+    }
+    return new ImageData(out, w, h);
+  }
+  /* decode a File/Blob to a canvas (longest side <= 1000, flattened on white) and run the checker */
   function analyseImage(file, done, fail) {
     if (!file || !/^image\//.test(file.type) || typeof CVDAnalyse === 'undefined') { fail(); return; }
     var url = URL.createObjectURL(file), im = new Image();
     im.onerror = function () { URL.revokeObjectURL(url); fail(); };
     im.onload = function () {
-      var s = Math.min(1, 480 / Math.max(im.naturalWidth, im.naturalHeight));
+      var s = Math.min(1, 1000 / Math.max(im.naturalWidth, im.naturalHeight));
       var w = Math.max(1, Math.round(im.naturalWidth * s)), h = Math.max(1, Math.round(im.naturalHeight * s));
-      var c = document.createElement('canvas'); c.width = w; c.height = h;
-      var cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(im, 0, 0, w, h);
-      var res = CVDAnalyse.run(cx.getImageData(0, 0, w, h), w, h, []);
+      var res = CVDAnalyse.run(scaleForAnalysis(im, w, h), w, h, []);
       done({ url: url, name: file.name, colours: res.colours.length, overloaded: !!res.colourOverloaded, findings: res.findings.map(fromRun), soft: softPairs(res) });
     };
     im.src = url;
