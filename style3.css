@@ -332,7 +332,8 @@ body.cursor-native #cursorDot,body.cursor-native #cursorRing{opacity:0}
 #cursorRing.is-big::before{transform:scale(1.55)}
 #cursorRing.is-down::before{transform:scale(.78)}
 #cursorRing.is-big{width:0;height:0;border:0}
-body.cursor-on:not(.cursor-native),body.cursor-on:not(.cursor-native) *{cursor:none!important}
+/* the dot and ring are hidden at 760px and below (style.css), so the real cursor must stay visible there: a half-width or 3/4-width window on a scaled screen is under 760 CSS px */
+@media(min-width:761px){body.cursor-on:not(.cursor-native),body.cursor-on:not(.cursor-native) *{cursor:none!important}}
 @keyframes cursorSpin{to{rotate:360deg}}
 @media (pointer:coarse),(hover:none),(prefers-reduced-motion:reduce){#cursorDot,#cursorRing{display:none!important}}
 
@@ -486,3 +487,6 @@ body::before{display:none!important}
 /* the sample cards: four cards, two columns */
 .sample-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:800px){.sample-cards{grid-template-columns:1fr}}
+
+.br-badge.resc{color:#e8d27a}
+.br-badge.resc i{border-radius:2px;transform:rotate(45deg)}

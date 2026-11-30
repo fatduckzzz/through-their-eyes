@@ -89,12 +89,12 @@
       if (b) b.textContent = big; if (t) t.textContent = text; if (e) e.textContent = ev;
     }
     function kind(k) { for (var i = 0; i < SAMPLE.byKind.length; i++) if (SAMPLE.byKind[i].kind === k) return SAMPLE.byKind[i]; }
-    card('all', pct(SAMPLE.any, SAMPLE.n) + '%', 'of the charts hold a pair of colours that we could confirm merges for some type of colour vision', SAMPLE.any + ' of ' + SAMPLE.n + ' · 95% interval ' + SAMPLE.ci[0] + '–' + SAMPLE.ci[1] + '%. The checker first flagged ' + SAMPLE.flag + ' (' + pct(SAMPLE.flag, SAMPLE.n) + '%); the rest kept a visible shade difference or involved a colour that is not part of the chart.');
-    var st = kind('stacked'), ln = kind('line');
-    card('stacked', pct(st.any, st.n) + '%', 'of stacked charts, where many layers rely on colour alone', st.any + ' of ' + st.n + ' · 95% interval ' + st.ci[0] + '–' + st.ci[1] + '%');
-    var mp = kind('map');
-    card('map', pct(mp.any, mp.n) + '%', 'of maps. The checker flagged ' + pct(mp.flag, mp.n) + '% of them, but most of the flagged pairs are neighbouring steps of one colour scale that still differ in shade', mp.any + ' of ' + mp.n + ' confirmed · ' + mp.flag + ' flagged');
-    card('line', pct(ln.any, ln.n) + '%', 'of line charts, which often label lines directly', ln.any + ' of ' + ln.n + ' · 95% interval ' + ln.ci[0] + '–' + ln.ci[1] + '%');
+    var any = SAMPLE.need;
+    card('all', pct(any, SAMPLE.ne) + '%', 'of the charts hold a pair of colours that merges for some type of colour vision and that nothing but colour tells apart', any + ' of ' + SAMPLE.ne + ' · 95% interval ' + SAMPLE.ci[0] + '–' + SAMPLE.ci[1] + '%. ' + SAMPLE.set + ' of the 120 charts use a single colour and are set aside. The checker first flagged ' + SAMPLE.flag + '; ' + SAMPLE.any + ' held a confirmed pair, and labels rescued ' + SAMPLE.resc + ' of those.');
+    var sc = kind('scatter'), ln = kind('line'), mp = kind('map');
+    card('scatter', pct(sc.need, sc.n) + '%', 'of scatter plots, where six continents are told apart by colour and a legend, and only some points are named', sc.need + ' of ' + sc.n + ' · 95% interval ' + sc.ci[0] + '–' + sc.ci[1] + '%');
+    card('line', pct(ln.need, ln.n) + '%', 'of line charts with two or more lines. Most label their lines at the end, which rescued ' + ln.resc + ' of the ' + ln.any + ' with a confirmed pair', ln.need + ' of ' + ln.n + ' · 95% interval ' + ln.ci[0] + '–' + ln.ci[1] + '%');
+    card('map', pct(mp.need, mp.n) + '%', 'of maps. The checker flagged ' + pct(mp.flag, mp.n) + '% of them, but most of the flagged pairs are neighbouring steps of one colour scale that still differ in shade', mp.need + ' of ' + mp.n + ' · ' + mp.flag + ' flagged');
   }
   function summary() {
     if (typeof SAMPLE === 'undefined') return;
@@ -105,7 +105,7 @@
       return { label: LABEL[ty] + ' (' + k.n + ')', values: vals, texts: vals.map(function (v, i) { return [k.protan, k.deutan, k.tritan][i] + '/' + k.n; }) };
     });
     var desc = groups.map(function (g) { return g.label + ': ' + U.TYPES.map(function (x, k) { return U.NAMES[x] + ' ' + g.texts[k]; }).join(', '); }).join('; ');
-    U.groupedBars($('storyChart'), groups, 60, { step: 20, suffix: '%', title: 'Share of randomly sampled charts with a confirmed collapsing colour pair, by chart kind and type of colour vision', desc: desc });
+    U.groupedBars($('storyChart'), groups, 60, { step: 20, suffix: '%', title: 'Share of randomly sampled charts with a merging colour pair that only colour tells apart, by chart kind and type of colour vision', desc: desc });
   }
   function animate() {
     if (U.reduced()) return;
