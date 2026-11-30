@@ -23,9 +23,9 @@ var TTEUI = (function () {
     var hit = eye !== 'normal' && f.types.indexOf(eye) >= 0;
     var ca = eye === 'normal' ? f.a : f.sim[eye][0];
     var cb = eye === 'normal' ? f.b : f.sim[eye][1];
-    var soft = f.sev === 'soft', near = (hit && !soft ? eyeSev(f, eye) : f.sev) === 'high';
-    var status = eye === 'normal' ? ('Affects ' + typeList(f.types)) : (hit ? (soft ? 'Hue merges; only lightness separates' : near ? 'Nearly identical for these eyes' : 'Harder to tell apart for these eyes') : 'Still distinct for these eyes');
-    var sev = soft ? 'hue merges, only lightness separates them' : f.sev === 'high' ? 'nearly identical' : 'harder to tell apart, some lightness difference remains';
+    var maybe = f.t === 'b', soft = f.sev === 'soft' || maybe, near = (hit && !soft ? eyeSev(f, eye) : f.sev) === 'high';
+    var status = eye === 'normal' ? ((maybe ? 'A closer call for ' : 'Affects ') + typeList(f.types)) : (hit ? (maybe ? 'A closer call: may merge for these eyes' : soft ? 'Hue merges; only lightness separates' : near ? 'Nearly identical for these eyes' : 'Harder to tell apart for these eyes') : 'Still distinct for these eyes');
+    var sev = maybe ? 'real colours, but only one of two simulations says they merge' : soft ? 'hue merges, only lightness separates them' : f.sev === 'high' ? 'nearly identical' : 'harder to tell apart, some lightness difference remains';
     return '<li class="apair' + (hit ? ' hit' : '') + (soft ? ' soft' : '') + '"><div class="aswatches" aria-hidden="true">' +
       '<span class="asw" style="background:' + ca + '"><i>A</i></span><span class="asw b" style="background:' + cb + '"><i>B</i></span></div>' +
       '<div class="ameta"><b>' + esc(f.a) + ' ↔ ' + esc(f.b) + '</b><span class="st">' + esc(status) + '</span>' + (eye === 'normal' ? ' · ' + esc(sev) : '') + '</div></li>';

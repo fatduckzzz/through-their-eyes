@@ -16,7 +16,7 @@
      CJK falls back to the system stack, which is preinstalled on every target OS. -->
 <link rel="stylesheet" href="style.css?v=8">
 <link rel="stylesheet" href="style2.css?v=8">
-<link rel="stylesheet" href="style3.css?v=32">
+<link rel="stylesheet" href="style3.css?v=33">
 </head>
 <body data-vision="normal" data-arm="n">
 
@@ -117,7 +117,7 @@
       <div class="hero-cta"><button class="btn" data-go="choose" data-i="hero.cta"></button><button class="btn ghost" id="heroScroll" type="button">The numbers</button></div>
       <div class="scroll-cue"><span>Scroll</span><i></i></div>
     </div>
-    <div class="marquee" aria-hidden="true"><div class="mq-track"><span><b>8%</b> of men of European ancestry</span><i></i><span><b>4.11%</b> of male Chinese undergraduates</span><i></i><span><b>300M+</b> people worldwide</span><i></i><span><b>120</b> charts drawn at random</span><i></i><span><b>45%</b> held a pair of colours that collapse</span><i></i><span><b>1</b> day, eight small decisions</span><i></i><span><b>8%</b> of men of European ancestry</span><i></i><span><b>4.11%</b> of male Chinese undergraduates</span><i></i><span><b>300M+</b> people worldwide</span><i></i><span><b>120</b> charts drawn at random</span><i></i><span><b>45%</b> held a pair of colours that collapse</span><i></i><span><b>1</b> day, eight small decisions</span><i></i></div></div>
+    <div class="marquee" aria-hidden="true"><div class="mq-track"><span><b>8%</b> of men of European ancestry</span><i></i><span><b>4.11%</b> of male Chinese undergraduates</span><i></i><span><b>300M+</b> people worldwide</span><i></i><span><b>120</b> charts drawn at random</span><i></i><span><b>22%</b> held a pair of colours that really merge</span><i></i><span><b>1</b> day, eight small decisions</span><i></i><span><b>8%</b> of men of European ancestry</span><i></i><span><b>4.11%</b> of male Chinese undergraduates</span><i></i><span><b>300M+</b> people worldwide</span><i></i><span><b>120</b> charts drawn at random</span><i></i><span><b>22%</b> held a pair of colours that really merge</span><i></i><span><b>1</b> day, eight small decisions</span><i></i></div></div>
     <div class="hero-b">
       <div class="stat-strip"><div><b>8%</b><span data-i="hero.s1"></span></div><div><b>4.1%</b><span data-i="hero.s2"></span></div><div><b>300M+</b><span data-i="hero.s3"></span></div></div>
       <p class="hero-note" data-i="hero.note"></p>
@@ -1203,24 +1203,26 @@
     <div class="wrap" style="max-width:1000px">
       <div class="kicker"><span class="secnum">07</span> Chapter 2 · The charts</div>
       <h2 class="title" style="margin-top:14px">The same chart, through four pairs of eyes.</h2>
-      <p class="lede">We ran a colour-collision checker on real charts from Our World in Data: three studied up close, then a random sample of 120. Scroll, and the eyes change.</p>
+      <p class="lede">We ran a colour-collision checker on real charts from Our World in Data: three studied up close, then a random sample of 120. Every flag was then checked on the chart’s own pixels, and only the pairs that survive are counted. Scroll, and the eyes change.</p>
     </div>
     <div id="storyHost"></div>
     <div class="wrap" style="max-width:1000px">
       <div class="wall-summary">
         <h3>Beyond three charts: a random sample of 120</h3>
-        <p class="s" id="sampleIntro">We drew 120 charts at random from Our World in Data’s public chart list. This is our second sample: checking the first one showed that the checker was missing the colours of thin lines, so we fixed how images are read (not the checker) and drew a new one. The thresholds were frozen first; the checker was run once. <a href="method.html" target="_blank" rel="noopener">What went wrong the first time</a></p>
+        <p class="s" id="sampleIntro">We drew 120 charts at random from Our World in Data’s public chart list. This is our second sample: checking the first one showed that the checker was missing the colours of thin lines, so we fixed how images are read (not the checker) and drew a new one. The thresholds were frozen first; the checker was run once. Its flags were then checked pair by pair: a flag counts only if both colours are real chart colours and still merge under two independent simulations of colour vision. <a href="method.html" target="_blank" rel="noopener">What went wrong the first time, and how a flag is confirmed</a></p>
         <div class="num-cards sample-cards">
           <div class="numc"><b data-sample="all"></b><span data-sample-t="all"></span><em data-sample-e="all"></em></div>
           <div class="numc"><b data-sample="stacked"></b><span data-sample-t="stacked"></span><em data-sample-e="stacked"></em></div>
           <div class="numc"><b data-sample="line"></b><span data-sample-t="line"></span><em data-sample-e="line"></em></div>
+          <div class="numc"><b data-sample="map"></b><span data-sample-t="map"></span><em data-sample-e="map"></em></div>
         </div>
-        <h4 class="sum-h">Share of charts with a collapsing pair, by chart kind and type of colour vision</h4>
+        <h4 class="sum-h">Share of charts with a confirmed collapsing pair, by chart kind and type of colour vision</h4>
         <svg id="storyChart" viewBox="0 0 640 296" role="img" aria-labelledby="storyChartT storyChartD"></svg>
         <ul class="limits">
-          <li>A flag is not proof that a reader fails. The checker has not been validated against people with colour vision deficiency.</li>
-          <li>One publisher and one house style: this is not “all charts”. Many of its charts also label lines directly, which can rescue a flagged pair. That is not measured here.</li>
-          <li>Maps use sequential colour scales that the checker may over-flag, which is why results are split by kind.</li>
+          <li>A confirmed pair is a clash in a simulation, not proof that a reader fails. Neither the checker nor the confirmation step has been validated against people with colour vision deficiency.</li>
+          <li>The confirmation rules were written before any pair was checked, but applied to charts we had already audited, and they are deliberately strict: the confirmed share is a lower bound.</li>
+          <li>One publisher and one house style: this is not “all charts”. Many of its charts also label lines directly, which can rescue a confirmed pair. That is not measured here.</li>
+          <li>Maps use sequential colour scales whose neighbouring steps differ in shade; most of the maps the checker flagged were not confirmed.</li>
           <li>Reading colours from a picture is imperfect: in a check of 30 of these charts the checker found every colour a reader needs in 21. It still misses very small legend classes and overlapping lines.</li>
         </ul>
         <div class="data-links"><a href="data/chart-audit-sample.csv" download>Download the 120-chart data (CSV)</a><a href="method.html" target="_blank" rel="noopener">Method and limits</a></div>
@@ -1233,7 +1235,7 @@
     <div class="wrap" style="max-width:1100px">
       <div class="kicker"><span class="secnum">07</span> Chapter 2 · Browse the 120</div>
       <h2 class="title" style="margin-top:14px">All 120 charts. Pick a chart. Change the eyes.</h2>
-      <p class="lede">Every chart from the random sample, as Our World in Data published it. Choose a pair of eyes and the whole wall changes. Open a chart to see which pairs of colours the checker flagged, as those eyes see them.</p>
+      <p class="lede">Every chart from the random sample, as Our World in Data published it. Choose a pair of eyes and the whole wall changes. Open a chart to see which pairs of colours the checker flagged and which of them we could confirm, as those eyes see them.</p>
       <div class="br-controls">
         <div class="br-group" role="group" aria-label="Pair of eyes"><span class="br-gl">Seeing as</span>
           <button type="button" class="br-pill" data-br-eye="normal" aria-pressed="true">Typical vision</button><button type="button" class="br-pill" data-br-eye="protan" aria-pressed="false">Protanopia</button><button type="button" class="br-pill" data-br-eye="deutan" aria-pressed="false">Deuteranopia</button><button type="button" class="br-pill" data-br-eye="tritan" aria-pressed="false">Tritanopia</button></div>
@@ -1251,10 +1253,10 @@
       </div>
       <ul class="br-grid" id="brGrid" data-eye="normal"></ul>
       <ul class="limits">
-        <li>A flag is not proof that a reader fails. The checker has not been validated against people with colour vision deficiency, and it does not see direct labels, patterns or other second cues.</li>
-        <li>One publisher and one house style: this is not “all charts”. Many of its charts label lines directly, which can rescue a flagged pair.</li>
-        <li>Maps use sequential colour scales that the checker may over-flag, which is why the wall can be filtered by kind.</li>
-        <li>Reading colours from a picture is imperfect: it can miss very small legend classes and overlapping lines, so “not flagged” does not mean “safe”.</li>
+        <li>A confirmed pair is a clash in a simulation, not proof that a reader fails. The checker and the confirmation step have not been validated against people with colour vision deficiency, and they do not see direct labels, patterns or other second cues.</li>
+        <li>One publisher and one house style: this is not “all charts”. Many of its charts label lines directly, which can rescue a confirmed pair.</li>
+        <li>Pairs the checker flagged but we left out are listed on each chart: some keep a visible shade difference after simulation, some involve a colour that is not part of the chart (an edge blend, a header band).</li>
+        <li>Reading colours from a picture is imperfect: it can miss very small legend classes and overlapping lines, so “no confirmed pair” does not mean “safe”.</li>
         <li>The pictures are shown through the same standard colour-vision filter used elsewhere in this story. They are a simulation, not what any one person sees.</li>
       </ul>
       <div class="data-links"><a href="data/chart-audit-sample.csv" download>Download the 120-chart data (CSV)</a><a href="method.html" target="_blank" rel="noopener">Method and limits</a></div>
@@ -1308,16 +1310,16 @@
 <script src="i18n.js?v=12"></script>
 <script src="cvd.js?v=7"></script>
 <script src="analyse.js?v=7"></script>
-<script src="audit-data.js?v=8"></script>
+<script src="audit-data.js?v=9"></script>
 <script src="app.js?v=13"></script>
-<script src="shared.js?v=17"></script>
+<script src="shared.js?v=18"></script>
 <script src="nav.js?v=9"></script>
 <script src="hero.js?v=9"></script>
-<script src="sample-data.js?v=3"></script>
-<script src="story.js?v=10"></script>
+<script src="sample-data.js?v=4"></script>
+<script src="story.js?v=12"></script>
 <script src="research.js?v=11"></script>
-<script src="browse-data.js?v=1"></script>
-<script src="browse.js?v=1"></script>
+<script src="browse-data.js?v=2"></script>
+<script src="browse.js?v=2"></script>
 <script src="scenes.js?v=2"></script>
 <script src="scenes2.js?v=3"></script>
 <script src="extras.js?v=3"></script>

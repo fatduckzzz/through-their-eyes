@@ -47,7 +47,7 @@
   <div class="m-big" id="mBig"></div>
 
   <h2>The question</h2>
-  <p>In a random sample of public charts from one publisher, what share contain at least one pair of colours that the checker flags as collapsing for each type of colour vision?</p>
+  <p>In a random sample of public charts from one publisher, what share contain at least one pair of colours that the checker flags as collapsing for each type of colour vision, and how many of those flags are real clashes when the chart's own pixels are checked?</p>
 
   <h2>How the sample was drawn</h2>
   <ol>
@@ -55,6 +55,7 @@
     <li><b>Draw.</b> The list was shuffled with a seeded generator (seed <code id="mSeed">20261119</code>). We walked down it, fetching each chart's PNG, until 120 were kept. Only <span id="mSkip">1</span> was skipped.</li>
     <li><b>Instrument.</b> The checker's files and thresholds were frozen on 18 November, and the way images are read (up to 1000 pixels, pixels averaged when shrinking, the publisher's logo masked) was written down <b>before</b> this sample was drawn. The analysis refuses to run if any of them change.</li>
     <li><b>Analysis.</b> Fixed in advance: share of charts with at least one flagged pair, overall and by type of colour vision and by chart kind, with Wilson 95% intervals. Nothing was tuned afterwards.</li>
+    <li><b>Confirmation.</b> Added afterwards, and described in the next section. It does not change which pairs the checker flags; it sorts the flagged pairs into those we could confirm and those we could not.</li>
   </ol>
 
   <h2>The first audit, and why there are two</h2>
@@ -63,18 +64,29 @@
   <h2>What the checker does</h2>
   <p>It reads the pixels of a chart, finds the main colours used for categories, simulates what each colour looks like under protanopia, deuteranopia and tritanopia, and flags a pair when two colours that were clearly different become nearly the same and lightness cannot tell them apart. Each flag is graded: <i>nearly identical</i> when the simulated colour difference is under 13, otherwise <i>harder to tell apart</i>. It runs entirely in your browser; the same code powers the palette studio.</p>
 
+  <h2>From a flag to a confirmed clash</h2>
+  <p>The first version of this chapter reported the flags as the result: 54 of 120 charts, 45%. Looking at the flagged pairs on the charts showed that many are not clashes a reader would face: two colours that still differ by a visible step in shade, or one of the two “colours” being the dark band at the top of a chart or the blended edge between two other colours. So every flagged pair was checked again, on the chart's own pixels, with rules that were written down <b>before</b> any pair was looked at and not changed afterwards (<code>chart_audit/v4_plan_b/protocol_v4_clash_check.md</code> in the open repository).</p>
+  <ol>
+    <li><b>Real colours.</b> Both colours must fill real areas of the chart (at least 60 pixels whose four neighbours are almost the same colour), or be thin marks that are not an antialiasing blend of two other chart colours. A dark band touching the top or bottom edge is not a chart colour.</li>
+    <li><b>Two simulations.</b> The pair is simulated with the checker's own model (Brettel et al.) and with a second, independent model (Machado et al. 2009, full dichromacy). It merges only if, under <b>both</b>, the colour difference (CIEDE2000) is under 10 and the lightness difference is under 10.</li>
+    <li><b>Designed to differ.</b> In typical vision the two colours must be clearly different (CIEDE2000 at least 20).</li>
+  </ol>
+  <p>Each flagged pair then lands in one of four tiers: <b>confirmed</b>; <b>borderline</b> (real colours, but only one simulation, or a slightly larger difference, says they merge); <b>obvious shade step</b> (a visible light-to-dark step remains under both simulations); and <b>not a chart colour</b>. Only confirmed pairs count in the headline. Borderline pairs are shown as a closer call, and the other two are left out and counted. Pairs graded “nearly identical” by the checker are confirmed far more often (47 of 87) than pairs graded “harder to tell apart” (18 of 134, and 68 of those 134 kept a visible shade step). Of the 35 flagged pairs on maps, 4 were confirmed and 22 had a visible shade step left.</p>
+  <p>This check applies the same rules to the charts we had already audited, so it is not a test on fresh data, and the two-simulation rule is deliberately strict: the confirmed share is a lower bound. It has not been validated against readers with colour vision deficiency either.</p>
+
   <h2>Results</h2>
   <div class="m-card">
-    <table id="mTable"><thead><tr><th>Chart kind</th><th>Charts</th><th>With a flagged pair</th><th>Protan</th><th>Deutan</th><th>Tritan</th></tr></thead><tbody></tbody></table>
+    <table id="mTable"><thead><tr><th>Chart kind</th><th>Charts</th><th>Flagged by the checker</th><th>With a confirmed pair</th><th>Protan</th><th>Deutan</th><th>Tritan</th></tr></thead><tbody></tbody></table>
   </div>
 
   <h2>Limits: please keep these with any figure you quote</h2>
   <ol class="m-limits">
-    <li>The checker has <b>not</b> been validated against people with colour vision deficiency. A flag is a warning, not proof that a reader fails.</li>
+    <li>Neither the checker nor the confirmation step has been validated against people with colour vision deficiency. A confirmed pair is a clash in a simulation, not proof that a reader fails.</li>
+    <li>The confirmation rules were written in advance but applied to charts that had already been audited, and they are strict on purpose, so the confirmed share is a lower bound. A different, equally reasonable threshold would give a different number.</li>
     <li>One publisher, one house style. This is not “all charts”.</li>
-    <li>The checker reads pixels. Sequential map scales and dense charts may be over-flagged, which is why results are split by chart kind.</li>
+    <li>The checker reads pixels. Sequential map scales and dense charts are over-flagged: most maps the checker flagged were not confirmed. Results are split by chart kind.</li>
     <li>Reading the colours is automated and imperfect. In a check of 30 of the 120 charts (by one reader who knew which colours had been found) every colour a reader needs was found in 21. Very small legend classes, overlapping lines and some sequential classes are still missed.</li>
-    <li>Whether a direct label or another second cue rescues a flagged pair is <b>not</b> measured. Many charts label their lines directly.</li>
+    <li>Whether a direct label or another second cue rescues a confirmed pair is <b>not</b> measured. Many charts label their lines directly.</li>
   </ol>
 
   <h2>Download the data</h2>
@@ -86,7 +98,7 @@
   </div>
   <p style="margin-top:14px;font-size:13px;color:var(--mute)">The trial set was picked by hand to try the checker and is <b>not</b> a sample. Three of its charts appear up close in the story.</p>
 </main>
-<script src="sample-data.js?v=3"></script>
+<script src="sample-data.js?v=4"></script>
 <script>
 (function () {
   if (typeof SAMPLE === 'undefined') return;
@@ -96,16 +108,16 @@
   document.getElementById('mSkip').textContent = SAMPLE.skipped;
   if (SAMPLE.first) document.getElementById('mFirstN').textContent = SAMPLE.first.any + ' of ' + SAMPLE.first.n + ' had at least one flagged pair (' + pct(SAMPLE.first.any, SAMPLE.first.n) + '%, interval ' + SAMPLE.first.ci[0] + '–' + SAMPLE.first.ci[1] + '%)';
   document.getElementById('mBig').innerHTML =
-    '<div><b>' + pct(SAMPLE.any, SAMPLE.n) + '%</b><span>of ' + SAMPLE.n + ' random charts have at least one flagged pair (' + SAMPLE.any + ' of ' + SAMPLE.n + ')</span></div>' +
-    '<div><b>' + SAMPLE.ci[0] + '–' + SAMPLE.ci[1] + '%</b><span>95% interval for that share</span></div>' +
-    '<div><b>' + pct(SAMPLE.high, SAMPLE.n) + '%</b><span>have a pair that becomes <i>nearly identical</i> (simulated colour difference under 13) for some type: ' + SAMPLE.high + ' of ' + SAMPLE.n + ', interval ' + SAMPLE.highCi[0] + '–' + SAMPLE.highCi[1] + '%. The rest lose much of the difference but keep some lightness contrast.</span></div>' +
+    '<div><b>' + pct(SAMPLE.any, SAMPLE.n) + '%</b><span>of ' + SAMPLE.n + ' random charts hold a pair of colours that we could <i>confirm</i> merges for some type of colour vision (' + SAMPLE.any + ' of ' + SAMPLE.n + '; 95% interval ' + SAMPLE.ci[0] + '–' + SAMPLE.ci[1] + '%)</span></div>' +
+    '<div><b>' + pct(SAMPLE.flag, SAMPLE.n) + '%</b><span>were flagged by the checker (' + SAMPLE.flag + ' of ' + SAMPLE.n + '; interval ' + SAMPLE.flagCi[0] + '–' + SAMPLE.flagCi[1] + '%). Checking each flag on the chart pixels left ' + SAMPLE.pairs.confirmed + ' of the ' + SAMPLE.pairs.flagged + ' flagged pairs confirmed, ' + SAMPLE.pairs.borderline + ' borderline, ' + SAMPLE.pairs.obvious + ' with a visible shade step left and ' + SAMPLE.pairs.artefact + ' involving a colour that is not part of the chart.</span></div>' +
+    '<div><b>' + pct(SAMPLE.high, SAMPLE.n) + '%</b><span>have a confirmed pair that the checker graded <i>nearly identical</i> (simulated colour difference under 13): ' + SAMPLE.high + ' of ' + SAMPLE.n + ', interval ' + SAMPLE.highCi[0] + '–' + SAMPLE.highCi[1] + '%. Counting borderline pairs too, ' + SAMPLE.maybe + ' of ' + SAMPLE.n + ' (' + pct(SAMPLE.maybe, SAMPLE.n) + '%).</span></div>' +
     '<div><b>' + SAMPLE.n + '</b><span>charts drawn at random, thresholds frozen first</span></div>';
   var names = { stacked: 'Stacked', scatter: 'Scatter', map: 'Map', line: 'Line', bar: 'Bars' }, rows = '';
   ['stacked', 'scatter', 'map', 'line', 'bar'].forEach(function (k) {
     var r = SAMPLE.byKind.filter(function (x) { return x.kind === k; })[0];
-    rows += '<tr><td>' + names[k] + '</td><td class="n">' + r.n + '</td><td class="n">' + r.any + ' (' + pct(r.any, r.n) + '%, ' + r.ci[0] + '–' + r.ci[1] + '%)</td><td class="n">' + r.protan + '</td><td class="n">' + r.deutan + '</td><td class="n">' + r.tritan + '</td></tr>';
+    rows += '<tr><td>' + names[k] + '</td><td class="n">' + r.n + '</td><td class="n">' + r.flag + ' (' + pct(r.flag, r.n) + '%)</td><td class="n">' + r.any + ' (' + pct(r.any, r.n) + '%, ' + r.ci[0] + '–' + r.ci[1] + '%)</td><td class="n">' + r.protan + '</td><td class="n">' + r.deutan + '</td><td class="n">' + r.tritan + '</td></tr>';
   });
-  rows += '<tr><td><b>All</b></td><td class="n"><b>' + SAMPLE.n + '</b></td><td class="n"><b>' + SAMPLE.any + ' (' + pct(SAMPLE.any, SAMPLE.n) + '%)</b></td><td class="n"><b>' + SAMPLE.protan + '</b></td><td class="n"><b>' + SAMPLE.deutan + '</b></td><td class="n"><b>' + SAMPLE.tritan + '</b></td></tr>';
+  rows += '<tr><td><b>All</b></td><td class="n"><b>' + SAMPLE.n + '</b></td><td class="n"><b>' + SAMPLE.flag + ' (' + pct(SAMPLE.flag, SAMPLE.n) + '%)</b></td><td class="n"><b>' + SAMPLE.any + ' (' + pct(SAMPLE.any, SAMPLE.n) + '%)</b></td><td class="n"><b>' + SAMPLE.protan + '</b></td><td class="n"><b>' + SAMPLE.deutan + '</b></td><td class="n"><b>' + SAMPLE.tritan + '</b></td></tr>';
   document.querySelector('#mTable tbody').innerHTML = rows;
 })();
 </script>

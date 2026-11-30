@@ -1,6 +1,6 @@
 /* Charts chapter: scroll-driven. Three real charts are pinned while the reader scrolls through
    steps that change the pair of eyes. The other 27 charts of the hand-picked set appear only in
-   the summary chart. Nothing here is a prevalence estimate. */
+   the summary chart. Nothing here is a prevalence estimate. Pairs shown are the ones the strict check confirmed on the chart pixels. */
 (function () {
   'use strict';
   if (typeof AUDIT_DATA === 'undefined' || typeof TTEUI === 'undefined') return;
@@ -89,9 +89,11 @@
       if (b) b.textContent = big; if (t) t.textContent = text; if (e) e.textContent = ev;
     }
     function kind(k) { for (var i = 0; i < SAMPLE.byKind.length; i++) if (SAMPLE.byKind[i].kind === k) return SAMPLE.byKind[i]; }
-    card('all', pct(SAMPLE.any, SAMPLE.n) + '%', 'of the charts have at least one pair of colours that collapses for some type of colour vision', SAMPLE.any + ' of ' + SAMPLE.n + ' · 95% interval ' + SAMPLE.ci[0] + '–' + SAMPLE.ci[1] + '%');
+    card('all', pct(SAMPLE.any, SAMPLE.n) + '%', 'of the charts hold a pair of colours that we could confirm merges for some type of colour vision', SAMPLE.any + ' of ' + SAMPLE.n + ' · 95% interval ' + SAMPLE.ci[0] + '–' + SAMPLE.ci[1] + '%. The checker first flagged ' + SAMPLE.flag + ' (' + pct(SAMPLE.flag, SAMPLE.n) + '%); the rest kept a visible shade difference or involved a colour that is not part of the chart.');
     var st = kind('stacked'), ln = kind('line');
     card('stacked', pct(st.any, st.n) + '%', 'of stacked charts, where many layers rely on colour alone', st.any + ' of ' + st.n + ' · 95% interval ' + st.ci[0] + '–' + st.ci[1] + '%');
+    var mp = kind('map');
+    card('map', pct(mp.any, mp.n) + '%', 'of maps. The checker flagged ' + pct(mp.flag, mp.n) + '% of them, but most of the flagged pairs are neighbouring steps of one colour scale that still differ in shade', mp.any + ' of ' + mp.n + ' confirmed · ' + mp.flag + ' flagged');
     card('line', pct(ln.any, ln.n) + '%', 'of line charts, which often label lines directly', ln.any + ' of ' + ln.n + ' · 95% interval ' + ln.ci[0] + '–' + ln.ci[1] + '%');
   }
   function summary() {
@@ -103,7 +105,7 @@
       return { label: LABEL[ty] + ' (' + k.n + ')', values: vals, texts: vals.map(function (v, i) { return [k.protan, k.deutan, k.tritan][i] + '/' + k.n; }) };
     });
     var desc = groups.map(function (g) { return g.label + ': ' + U.TYPES.map(function (x, k) { return U.NAMES[x] + ' ' + g.texts[k]; }).join(', '); }).join('; ');
-    U.groupedBars($('storyChart'), groups, 100, { step: 25, suffix: '%', title: 'Share of randomly sampled charts with a collapsing colour pair, by chart kind and type of colour vision', desc: desc });
+    U.groupedBars($('storyChart'), groups, 60, { step: 20, suffix: '%', title: 'Share of randomly sampled charts with a confirmed collapsing colour pair, by chart kind and type of colour vision', desc: desc });
   }
   function animate() {
     if (U.reduced()) return;

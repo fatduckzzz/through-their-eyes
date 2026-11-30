@@ -482,3 +482,7 @@ body::before{display:none!important}
 .br-vside .audit-pairs{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;max-height:340px;overflow:auto}
 @media (max-width:760px){.br-vbody{grid-template-columns:1fr}.br-gl{min-width:100%}.br-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}}
 @media (prefers-reduced-motion:no-preference){.br-tile{transition:border-color .2s,transform .2s}.br-tile:hover{transform:translateY(-2px)}}
+
+/* the sample cards: four cards, two columns */
+.sample-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:800px){.sample-cards{grid-template-columns:1fr}}
