@@ -81,7 +81,7 @@
     <li><b>Labelling.</b> Each eligible chart with a confirmed pair was read for how its marks are told apart without colour. <b>L</b>: both marks are named on or next to the marks (labels at line ends, on stacked layers, category names on bars) and the marks of the pair do not cross: rescued. <b>X</b>: labelled at the ends, but lines cross or overlap, so following a line through a crossing needs colour. <b>C</b>: only a legend (maps, scatter plots where only some points are named, stacked bars with a legend).</li>
     <li><b>Colour needed</b> means a confirmed pair on a chart read as X or C. That is the headline.</li>
   </ol>
-  <p>One reader (the assistant that built the checker) did the reading, and had seen which pairs were confirmed; the author's check is still open. Whether a reader finds a labelled chart easy to follow was not measured, so “rescued” means “colour is not the only way in”, not “fine”.</p>
+  <p>The first reading was done by the assistant that built the checker, which had seen which pairs were confirmed. The author then read the same 25 charts again, on a page that did not show the first labels (the author did know their totals). The two agree on whether colour is needed on <b>22 of the 25 charts</b> (Cohen’s κ 0.76). On the exact letter they agree on 14, mostly because the author marked scatter plots X where the first reading had C, and both mean colour is needed. The author finds colour needed on <b>13 charts</b> (13% of 97, 95% interval 8 to 22%); the figures on this site use the first reading (14). The three charts where they differ say so in Browse the charts. Whether a reader finds a labelled chart easy to follow was not measured, so “rescued” means “colour is not the only way in”, not “fine”.</p>
 
   <h2>Results</h2>
   <div class="m-card">
@@ -100,8 +100,8 @@
 
   <h2>Limits: please keep these with any figure you quote</h2>
   <ol class="m-limits">
-    <li>Neither the checker, the confirmation step nor the labelling review has been validated against people with colour vision deficiency. “Colour needed” is a clash in a simulation on a chart whose labels, as one reader judged them, do not resolve it; it is not proof that a reader fails.</li>
-    <li>The labelling was read by one person who had seen the confirmed pairs, and only for charts with a confirmed pair or a single colour in the screening; a one-colour chart with three or more extracted colours could have been missed.</li>
+    <li>Neither the checker, the confirmation step nor the labelling review has been validated against people with colour vision deficiency. “Colour needed” is a clash in a simulation on a chart whose labels, as the first reader judged them, do not resolve it; it is not proof that a reader fails.</li>
+    <li>The labels of the charts with a confirmed pair were read twice; the one-colour screen was read once, and only for charts with a confirmed pair or few extracted colours, so a one-colour chart with three or more extracted colours could have been missed.</li>
     <li>The confirmation rules were written in advance but applied to charts that had already been audited, and they are strict on purpose, so the confirmed share is a lower bound. A different, equally reasonable threshold would give a different number.</li>
     <li>One publisher, one house style. This is not “all charts”.</li>
     <li>The checker reads pixels. Sequential map scales and dense charts are over-flagged: most maps the checker flagged were not confirmed. Results are split by chart kind.</li>
@@ -118,7 +118,7 @@
   </div>
   <p style="margin-top:14px;font-size:13px;color:var(--mute)">The trial set was picked by hand to try the checker and is <b>not</b> a sample. Three of its charts appear up close in the story.</p>
 </main>
-<script src="sample-data.js?v=5"></script>
+<script src="sample-data.js?v=6"></script>
 <script>
 (function () {
   if (typeof SAMPLE === 'undefined') return;
