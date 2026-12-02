@@ -62,7 +62,7 @@
   <p>We first drew 120 charts on 18 November (seed 20261119), froze the thresholds and ran the checker once: <b id="mFirstN"></b>. Checking that audit afterwards showed three problems, none of them in the thresholds. The colour reading, which shrank every chart to 480 pixels, missed the colours of thin lines: in a check of 30 charts it found every colour a reader needs in 7, and in none of 11 line charts. The publisher's logo was counted as a chart colour. And the browser tool, which shrank images a different way from the audit, flagged 43 of the same 120 charts instead of 51. We changed only how images are read; the checker and its thresholds were not touched. Then we wrote the protocol, drew a fresh sample and ran it once. That is the sample reported here. The first audit's data stay on this page, and its charts are not in the second sample.</p>
 
   <h2>What the checker does</h2>
-  <p>It reads the pixels of a chart, finds the main colours used for categories, simulates what each colour looks like under protanopia, deuteranopia and tritanopia, and flags a pair when two colours that were clearly different become nearly the same and lightness cannot tell them apart. Each flag is graded: <i>nearly identical</i> when the simulated colour difference is under 13, otherwise <i>harder to tell apart</i>. It runs entirely in your browser; the same code powers the palette studio.</p>
+  <p>It reads the pixels of a chart, finds the main colours used for categories, simulates what each colour looks like under protanopia, deuteranopia and tritanopia, and flags a pair when two colours that were clearly different become nearly the same and lightness cannot tell them apart. Each flag is graded: <i>nearly identical</i> when the simulated colour difference is under 13, otherwise <i>harder to tell apart</i>. It runs entirely in your browser. The browser tool that grew out of it has since added further checks; the numbers on this page come from the checker as it was frozen.</p>
 
   <h2>From a flag to a confirmed clash</h2>
   <p>The first version of this chapter reported the flags as the result: 54 of 120 charts, 45%. Looking at the flagged pairs on the charts showed that many are not clashes a reader would face: two colours that still differ by a visible step in shade, or one of the two “colours” being the dark band at the top of a chart or the blended edge between two other colours. So every flagged pair was checked again, on the chart's own pixels, with rules that were written down <b>before</b> any pair was looked at and not changed afterwards (<code>chart_audit/v4_plan_b/protocol_v4_clash_check.md</code> in the open repository).</p>
@@ -87,6 +87,16 @@
   <div class="m-card">
     <table id="mTable"><thead><tr><th>Chart kind</th><th>Eligible charts</th><th>Flagged by the checker</th><th>With a confirmed pair</th><th>Colour needed</th><th>Protan</th><th>Deutan</th><th>Tritan</th></tr></thead><tbody></tbody></table>
   </div>
+
+  <h2>What this audit misses (found afterwards)</h2>
+  <p>Later we tested the checker on colours and synthetic charts whose right answer is known. It has blind spots, so these counts are likely too low:</p>
+  <ul>
+    <li><b>Muted colours, greys and black are never compared.</b> The checker only compares colours with a CIELAB chroma above 18. In a grid of colours spread over the whole screen range (671,061 pairs, of which 38,232 merge under the two-simulation rule above), about half of the merging pairs involve a colour below that line. The grid holds many muted colours, so the share on real charts is smaller, but it is not zero.</li>
+    <li><b>Some other pairs pass the first rule</b>, among them pairs of saturated blues and violets, because its distance formula overstates their difference.</li>
+    <li><b>Very thin lines</b> (about one pixel) can be rejected as specks by the confirmation step.</li>
+    <li>On one chart in the sample (thin stripes of bars), three of the 64 confirmed pairs appear to rest on a blend colour between neighbouring stripes. The chart has other confirmed pairs, so no chart count changes.</li>
+  </ul>
+  <p>The browser tool now compares every colour that marks data and has filters for these cases. We did not rerun the audit or its labelling review with it: the figures here are left as measured.</p>
 
   <h2>Limits: please keep these with any figure you quote</h2>
   <ol class="m-limits">

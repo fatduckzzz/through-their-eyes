@@ -79,7 +79,7 @@
     var isHigh = function (f) { return (eye === 'normal' ? f.sev : U.eyeSev(f, eye)) === 'high'; };
     var maybeHtml = maybe.map(function (f) { return U.pairLi(f, eye); }).join('');
     if (!d.f.length) {
-      sum.innerHTML = '<b>No colour pair is flagged.</b> The checker found ' + d.c + ' category ' + (d.c === 1 ? 'colour' : 'colours') + ' and none of them collapses for the three types. That is a statement about colour pairs only: it does not mean the chart is accessible, and the checker can miss small or thin marks.';
+      sum.innerHTML = '<b>No colour pair is flagged.</b> The checker found ' + d.c + ' category ' + (d.c === 1 ? 'colour' : 'colours') + ' and none of them collapses for the three types. That is a statement about colour pairs only: it does not mean the chart is accessible. The checker never compares muted colours, greys or black, and can miss small or thin marks.';
       list.innerHTML = ''; return;
     }
     if (!conf.length) {

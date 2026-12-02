@@ -21,5 +21,6 @@ Columns. First pass: `flagged_any`, `protan`, `deutan`, `tritan` are 1 when the 
 3. One publisher, one house style. This is not "all charts".
 4. The checker reads pixels. Sequential map scales and dense charts may be over-flagged, so results are given by chart kind.
 5. The colour extraction is automated and imperfect: in a check of 30 of the 120 charts it found every colour a reader needs in 21; it still misses very small legend classes, overlapping lines and some sequential classes.
+6. Found afterwards on colours and synthetic charts with a known answer: the checker never compares colours with a CIELAB chroma of 18 or less (muted colours, greys, black), misses some pairs of saturated blues and violets, and can reject lines about one pixel wide. Counts are therefore likely too low. On one chart, three of the 64 confirmed pairs appear to rest on a blend between thin stripes; the chart keeps other confirmed pairs.
 
 Overall (second audit, 97 eligible charts): the checker flagged 53 (55%, 95% interval 45–64%); 25 (26%, 18–35%) have a confirmed pair; for 14 (14%, 9–23%) colour is needed to tell that pair apart (labels rescue the other 11). Of 220 flagged pairs: 64 confirmed, 56 borderline, 70 obvious shade step, 30 not a chart colour.
