@@ -5,7 +5,7 @@
    ES5, respects prefers-reduced-motion through the CSS that goes with it. */
 (function () {
   'use strict';
-  var SC = ['w', 'b', 'c', 'f', 'e', 'm', 'g', 't'];
+  var SC = ['w', 'b', 'c', 'f', 'g', 'e', 'm', 't'];
   var hud = document.getElementById('hud');
 
   /* ---- day rail ---- */

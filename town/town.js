@@ -248,5 +248,16 @@ window.TOWN = (function () {
       '<g transform="translate(' + x + ' ' + (y - 118 + bob).toFixed(1) + ')">' + p('M-12 17 L0 34 L12 17z', '#ffb24a') + c(0, 0, 25, '#ffb24a', 'stroke="#fff7e6" stroke-width="3.5"') + icon(id) + '</g>';
   }
 
-  return { town: town, lights: lights, person: person, car: car, pin: pin, icon: icon, rect: r, circle: c };
+  /* the floor you are not on: a plain slab over that half of the office */
+  function cover(which, k) {
+    if (k < 0.01) return '';
+    var up = which === 'meeting', x = up ? 574 : 74, w = up ? 232 : 486, mid = x + w / 2, i, s = r(x, 704, w, 322, '#2b2937');
+    for (i = 1; i < 8; i++) s += r(x, 704 + i * 40, w, 2, '#383548');
+    s += r(x + 8, 712, w - 16, 306, 'none', 'rx="8" stroke="#55516b" stroke-width="2" stroke-dasharray="9 8"');
+    s += c(mid, 838, 24, '#454158') + p(up ? 'M' + mid + ' 824 l13 15 h-26z M' + (mid - 6) + ' 839 h12 v12 h-12z' : 'M' + mid + ' 852 l13 -15 h-26z M' + (mid - 6) + ' 825 h12 v12 h-12z', '#d9d4e8');
+    s += plaque(mid, 894, up ? 'UPSTAIRS' : 'DOWNSTAIRS', 14) + '<text x="' + mid + '" y="920" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" fill="#cfc9e0">' + (up ? 'FLOOR 12' : 'YOUR DESK') + '</text>';
+    return '<g opacity="' + k.toFixed(2) + '">' + s + '</g>';
+  }
+
+  return { cover: cover, town: town, lights: lights, person: person, car: car, pin: pin, icon: icon, rect: r, circle: c };
 })();

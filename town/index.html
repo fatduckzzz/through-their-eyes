@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Through Their Eyes · walk the day</title>
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="game.css?v=ee91f02e">
 </head>
 <body data-vision="normal">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="filters"></defs></svg>
@@ -16,7 +16,7 @@
   <div class="card tall">
     <p class="kicker">07:02 · Tuesday</p>
     <h1>Walk the day <i>through their eyes</i></h1>
-    <p class="q">You are Alex. At ten you present the quarterly numbers. Walk the town: get dressed, eat, cross the road, work, run an errand, get to dinner across town. Pick the eyes you will do it with.</p>
+    <p class="q">You are Alex. At three this afternoon you present the quarterly numbers. Walk the town: get dressed, eat, cross the road, work, run a lunchtime errand, present, get to dinner across town. Pick the eyes you will do it with.</p>
     <div class="eyes">
       <button type="button" class="btn" data-type="deutan">Deuteranopia<small>green-blind · most common</small></button>
       <button type="button" class="btn" data-type="protan">Protanopia<small>red-blind</small></button>
@@ -47,12 +47,11 @@
       <p class="kicker">Eyes open</p>
       <p id="revealText" aria-live="polite"></p>
       <label class="cmp"><input type="range" id="split" min="0" max="100" value="50" aria-label="Move the line between your view and everyone else’s"><span aria-hidden="true"><b>◀ your eyes</b><b>everyone else ▶</b></span></label>
-      <p class="hint">Drag the line across the town.</p>
-      <div class="row"><button type="button" class="btn" data-do="data" hidden>Now the real charts →</button><button type="button" class="btn" data-do="roam">Walk around town</button><button type="button" class="btn" data-do="back">Read your day back</button><button type="button" class="btn ghost" data-do="again">Play again</button></div>
+      <p class="hint">Walk with the arrow keys or tap the town. Drag the line to compare.</p>
+      <div class="row"><button type="button" class="btn" data-do="data" hidden>Now the real charts →</button><button type="button" class="btn" data-do="back">Read your day back</button><button type="button" class="btn ghost" data-do="again">Play again</button></div>
     </div>
     <button type="button" id="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="waves" d="M16 9q2.5 3 0 6M18.5 6.5q5 5.5 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
-    <div id="roamBar" hidden><button type="button" class="btn" id="swap" data-do="swap" aria-pressed="false"></button><button type="button" class="btn ghost" data-do="back">Read your day back</button><button type="button" class="btn ghost" data-do="data" hidden>Now the real charts →</button></div>
-    <div id="skip" role="status" aria-live="polite" hidden><b></b><span></span></div>
+    <div id="when" role="status" aria-live="polite"></div>
     <div id="toast" role="status" aria-live="polite"></div>
     <button type="button" id="act" hidden><kbd>E</kbd><span id="actText"></span></button>
   </main>
@@ -61,9 +60,9 @@
 <section id="close" class="overlay" hidden></section>
 <section id="end" class="overlay" hidden></section>
 
-<script src="art.js"></script>
-<script src="town.js"></script>
-<script src="sound.js"></script>
-<script src="game.js"></script>
+<script src="art.js?v=8e874282"></script>
+<script src="town.js?v=ac6f39af"></script>
+<script src="sound.js?v=1d4927b6"></script>
+<script src="game.js?v=36a56b97"></script>
 </body>
 </html>

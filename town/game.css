@@ -194,7 +194,7 @@ body.revealing #map{cursor:ew-resize}
 #revealBar .hint{font-size:.8rem;color:var(--mute);margin-top:4px}
 #revealBar .row{justify-content:center;margin-top:10px}
 #revealBar .btn{padding:8px 16px;font-size:.88rem}
-@media(max-width:640px){#revealBar{padding:10px 12px}#revealBar .kicker,#revealBar .hint{display:none}#revealText{font-size:.9rem;margin-top:0}#sound{width:34px;height:34px;left:8px;top:8px}body.revealing #sound{top:8px;bottom:auto}}
+@media(max-width:640px){#revealBar{padding:10px 12px}#revealBar .kicker{display:none}#revealText{font-size:.9rem;margin-top:0}#sound{width:34px;height:34px;left:8px;top:8px}body.revealing #sound{top:8px;bottom:auto}}
 @media(prefers-reduced-motion:reduce){#close{animation:none}#revealBar{transition:none}}
 
 /* inside the story */
@@ -203,18 +203,11 @@ body.revealing #map{cursor:ew-resize}
 @media(max-width:640px){#leave{padding:3px 10px;font-size:14px}#leave span{display:none}}
 
 /* the time card between two steps of the day */
-#skip{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:rgba(8,8,13,.88);pointer-events:none}
-#skip[hidden]{display:none}
-#skip b{font-family:var(--mono,monospace);font-weight:400;font-size:clamp(2.6rem,9vw,4.4rem);letter-spacing:.08em;color:#f3efe6}
-#skip span{font-family:var(--serif,Georgia,serif);font-style:italic;font-size:1.2rem;line-height:1.45;color:#d9d4c8;max-width:30em}
-#skip.go{animation:skipFade 2.6s ease both}
-@keyframes skipFade{0%{opacity:0}10%{opacity:1}74%{opacity:1}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){#skip.go{animation:none}}
-
-/* walking about after the day is over */
-#roamBar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:max-content;max-width:calc(100% - 20px)}
-#roamBar[hidden]{display:none}
-#roamBar .btn.ghost{background:rgba(17,15,25,.86)}
-body.roaming #todo,body.roaming #act{display:none!important}
-@media(max-width:600px){#roamBar{gap:6px;bottom:max(10px,env(safe-area-inset-bottom))}#roamBar .btn{padding:9px 13px;font-size:.82rem;min-height:40px}}
-#clock.free{font-size:1rem;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+/* time passing: the clock lights up as it rolls on, with a few words beside the town's top edge */
+#clock{transition:box-shadow .4s,background .4s,color .4s}
+#clock.rolling{color:#14100a;background:var(--gold);box-shadow:0 0 0 4px rgba(255,178,74,.28),0 0 22px rgba(255,178,74,.55)}
+#when{position:absolute;left:62px;top:14px;z-index:3;max-width:min(360px,calc(100% - 28px));padding:7px 14px;border-radius:12px;background:rgba(17,15,25,.88);border:1px solid rgba(255,178,74,.45);font-family:var(--serif);font-style:italic;font-size:1rem;color:#f3efe6;pointer-events:none;opacity:0;transform:translateY(-6px);transition:opacity .45s,transform .45s}
+#when.on{opacity:1;transform:none}
+body.revealing #when{display:none}
+@media(max-width:640px){#when{left:auto;right:10px;font-size:.88rem;max-width:calc(100% - 64px)}#revealBar .hint{display:block;font-size:.72rem}}
+@media(prefers-reduced-motion:reduce){#when,#clock{transition:none}}
