@@ -1,0 +1,11 @@
+/* town-link.css: the walked day (town-link.js) and its entry on the story page. Loads after style3.css. */
+#town{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;z-index:10000;background:#08080b}
+body.town-open{overflow:hidden}
+body.town-open #cursorDot,body.town-open #cursorRing{display:none}
+.walk-alt{margin-top:16px}
+.linkbtn{background:none;border:0;color:var(--mute);font:inherit;font-size:.92rem;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:4px 0}
+.linkbtn:hover{color:var(--paper)}
+.daybridge{margin:14px 0 0;font-family:var(--serif);font-style:italic;font-size:1.15rem;color:var(--gold)}
+
+/* the scene bar on a narrow screen: two rows instead of overlapping */
+@media(max-width:600px){#hud{flex-wrap:wrap;row-gap:6px;padding-left:14px;padding-right:14px}#hud .right{width:100%;justify-content:space-between}#hud .badge{margin-right:0}}

@@ -201,3 +201,20 @@ body.revealing #map{cursor:ew-resize}
 #leave{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:none;border:1px solid var(--line);border-radius:20px;padding:5px 12px;color:var(--paper)}
 #leave:hover{border-color:var(--paper)}
 @media(max-width:640px){#leave{padding:3px 10px;font-size:14px}#leave span{display:none}}
+
+/* the time card between two steps of the day */
+#skip{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:rgba(8,8,13,.88);pointer-events:none}
+#skip[hidden]{display:none}
+#skip b{font-family:var(--mono,monospace);font-weight:400;font-size:clamp(2.6rem,9vw,4.4rem);letter-spacing:.08em;color:#f3efe6}
+#skip span{font-family:var(--serif,Georgia,serif);font-style:italic;font-size:1.2rem;line-height:1.45;color:#d9d4c8;max-width:30em}
+#skip.go{animation:skipFade 2.6s ease both}
+@keyframes skipFade{0%{opacity:0}10%{opacity:1}74%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#skip.go{animation:none}}
+
+/* walking about after the day is over */
+#roamBar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:max-content;max-width:calc(100% - 20px)}
+#roamBar[hidden]{display:none}
+#roamBar .btn.ghost{background:rgba(17,15,25,.86)}
+body.roaming #todo,body.roaming #act{display:none!important}
+@media(max-width:600px){#roamBar{gap:6px;bottom:max(10px,env(safe-area-inset-bottom))}#roamBar .btn{padding:9px 13px;font-size:.82rem;min-height:40px}}
+#clock.free{font-size:1rem;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}

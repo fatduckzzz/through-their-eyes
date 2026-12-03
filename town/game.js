@@ -1,11 +1,13 @@
-/* Through Their Eyes: the day, walked freely. A local trial; it is not part of the live site.
+/* Through Their Eyes: the day, walked freely. The story site's town/ folder is a copy of this.
    Scene pictures and wording come from the story site through art.js. ES5. */
 (function () {
   'use strict';
   var ART = window.FREE_ART, T = ART.text, NS = 'http://www.w3.org/2000/svg';
-  var W = 1600, H = 1080, R = 12, SPEED = 230, PX_PER_MIN = 45, CELL = 20;
+  var W = 1600, H = 1080, R = 12, SPEED = 230, CELL = 20;
   var SIZE = 0.72;                    /* everyone is drawn the same size */
   var SCENES = ['w', 'b', 'c', 'f', 'e', 'm', 'g', 't'];
+  /* the clock belongs to the story, not to how much you walk: each step has its time */
+  var SCHEDULE = { w: 435, b: 460, c: 505, f: 552, e: 588, m: 600, g: 760, t: 1085 }, HOME_TIME = 1170;
   var TASK = {
     w: { name: 'Get dressed', where: 'Home', open: 'Open the wardrobe' },
     b: { name: 'Eat something', where: 'Home', open: 'Look at the tomatoes' },
@@ -14,7 +16,7 @@
     e: { name: 'Take the lift', where: 'Lift', open: 'Call the lift' },
     m: { name: 'Present at ten', where: 'Meeting room', open: 'Start your talk' },
     g: { name: 'Buy the red case', where: 'Shop', open: 'Look at the cases' },
-    t: { name: 'Catch the train home', where: 'Platform', open: 'Check the line map' }
+    t: { name: 'Get to dinner', where: 'Platform', open: 'Check the line map' }
   };
   var SPOT = {
     w: [[190, 168]], b: [[438, 166]], c: [[660, 450], [660, 612]], f: [[214, 912]], e: [[528, 895]],
@@ -23,10 +25,15 @@
   var SHIRTS = { grey: '#8d8f98', pink: '#b45aa0', navy: '#2e3f6e', pj: '#6d7fa8' };
   var THOUGHT = {
     w: ['“Grey. I think. Let’s go.”', '“Hope that was grey.”'], b: ['“Lucky. It tastes right.”', '“Crunchy. Sour. Wrong one.”'],
-    c: ['“Across. Just in time.”', '“I stood there while everyone else crossed.”'], f: ['“Fixed. Don’t ask me how.”', '“Wrong box. Again.”'],
-    e: ['“Got it before the doors shut.”', '“Wrong floor.”'], m: ['“Third one. I remembered the order.”', '“Everyone saw that.”'],
-    g: ['“Red. I think the clerk saw me hesitate.”', '“That was not red, was it.”'], t: ['“Home is this way.”', '“Why is this station unfamiliar?”']
+    c: ['“Across. Just in time.”', '“I stood there until the light was gone.”'], f: ['“Fixed. Don’t ask me how.”', '“Wrong box. Again.”'],
+    e: ['“Twelve. This is me.”', '“Not my floor. Find the stairs.”'], m: ['“Third one. I remembered the order.”', '“Everyone saw that.”'],
+    g: ['“Red. I think the clerk saw me hesitate.”', '“That was not red, was it.”'], t: ['“Right train. Dinner it is.”', '“Why is this station unfamiliar?”']
   };
+  function thought(id, d) {
+    if (id === 'w' && d.pick === 'navy') return '“Navy it is. Safer than guessing.”';
+    if (id === 'e' && !d.ok) return d.pick === '15' ? '“Too high. Back down by the stairs.”' : '“Too low. Up the stairs, then.”';
+    return THOUGHT[id][d.ok ? 0 : 1];
+  }
 
   function $(id) { return document.getElementById(id); }
   function clockText(m) { var n = Math.floor(m + 0.001), h = Math.floor(n / 60), s = n % 60; return (h < 10 ? '0' : '') + h + ':' + (s < 10 ? '0' : '') + s; }
@@ -53,7 +60,7 @@
   /* ---------- state ---------- */
   var S;
   function fresh(type, hidden) {
-    return { type: type, hidden: hidden, eyes: false, clock: 422, x: 190, y: 318, face: 1, did: {}, order: [], friction: 0, right: 0, guesses: 0, walked: 0, late: 0, say: '', sayUntil: 0, path: null };
+    return { type: type, hidden: hidden, eyes: false, clock: 422, x: 190, y: 318, face: 1, did: {}, order: [], friction: 0, right: 0, guesses: 0, walked: 0, glide: null, free: false, say: '', sayUntil: 0, path: null };
   }
 
   /* ---------- walls ---------- */
@@ -90,12 +97,12 @@
     e: ['office'],
     m: ['office', 'lift', 'meeting'],
     g: ['meeting', 'lift', 'office', 'officeWay', 'paveSouth', 'crossing', 'paveShop', 'shopWay', 'shop'],
-    t: ['shop', 'shopWay', 'paveShop', 'crossing', 'paveEast', 'stationWay', 'station']
+    t: ['office', 'officeWay', 'paveSouth', 'paveEast', 'stationWay', 'station']
   };
   var NUDGE = {
     w: '“Not like this. Wardrobe first.”', b: '“Breakfast first. The kitchen.”', c: '“Out the front door, to the crossing.”',
     f: '“Not that way. My desk is over the road.”', e: '“The lift first. Ten is coming.”', m: '“Upstairs. They’re waiting for me.”',
-    g: '“Not that way. Mei’s errand: the shop.”', t: '“Home now. To the platform.”'
+    g: '“Not that way. Mei’s errand: the shop.”', t: '“Dinner’s across town. To the platform.”'
   };
   function onPath(x, y) {
     var now = step(); if (!now) return true;
@@ -190,9 +197,10 @@
   function toast(text) { var el = $('toast'); if (!text) return; el.textContent = text; el.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove('on'); }, 3200); }
 
   function hud() {
-    $('clock').textContent = clockText(S.clock);
+    $('clock').textContent = S.free ? 'Free walk' : clockText(S.glide ? shownTime() : S.clock);
+    $('clock').classList.toggle('free', S.free);
     $('friction').textContent = S.friction;
-    $('vision').textContent = both ? 'both, side by side' : S.eyes ? 'typical vision' : S.hidden ? '??? (a secret till home)' : T['t.' + S.type + '.name'];
+    $('vision').textContent = both ? 'both, side by side' : S.eyes ? 'typical vision' : S.hidden && !S.free ? '??? (a secret till tonight)' : T['t.' + S.type + '.name'];
     $('sun').style.left = (100 * ramp(shownTime(), 420, 1170)).toFixed(1) + '%';
     if (air.firstChild) light();
   }
@@ -227,13 +235,14 @@
   function halve(on) { [base, live].forEach(function (g) { if (on) g.setAttribute('clip-path', 'url(#mine)'); else g.removeAttribute('clip-path'); }); }
   var PULL = 1.9, SWEEP = 4.6, SETTLE = 5.9;
   function startReveal() {
-    S.eyes = true; $('sunsetArt').classList.remove('sim');
+    endRoam(); S.eyes = true; S.glide = null; S.lightAt = null; $('skip').hidden = true; $('sunsetArt').classList.remove('sim');
     both = { t: CALM ? SETTLE : 0, split: CALM ? 0.5 : 0, from: S.clock, touched: false, sounded: false };
     paused = true; keys = {}; S.say = '';
     var note = (S.hidden ? 'All day you were seeing through ' + T['t.' + S.type + '.name'] + ', and nobody told you. ' : '') + 'This is what everyone around you saw: the same shirt, the same chart, the same sky.';
     $('reveal').textContent = note; $('reveal').hidden = false; $('revealText').textContent = note;
     var again = $('end').querySelector('[data-do="eyes"]'); again.textContent = '✦ See the town again';
-    if (EMBED) { again.classList.add('ghost'); $('end').querySelector('[data-do="data"]').hidden = false; $('revealBar').querySelector('[data-do="back"]').classList.add('ghost'); }
+    again.classList.add('ghost'); $('end').querySelector('[data-do="roam"]').hidden = false;
+    if (EMBED) { $('end').querySelector('[data-do="data"]').hidden = false; $('revealBar').querySelector('[data-do="back"]').classList.add('ghost'); $('revealBar').querySelector('[data-do="roam"]').classList.add('ghost'); }
     $('end').hidden = true; document.body.classList.add('revealing');
     truthBase.innerHTML = TOWN.town('r');
     var bar = $('revealBar'); bar.hidden = false; bar.classList.toggle('waiting', !CALM); $('split').value = 50;
@@ -297,7 +306,7 @@
   var heard = 0;
   function listen(now) {
     if (now - heard < 100) return; heard = now;
-    var d = daylight(S.clock), indoors = inside(S.x, S.y, HOME) || inside(S.x, S.y, SHOP) || inside(S.x, S.y, OFFICE), quiet = scene ? 0.25 : 1, open = indoors ? 0.2 : 1;
+    var d = daylight(shownTime()), indoors = inside(S.x, S.y, HOME) || inside(S.x, S.y, SHOP) || inside(S.x, S.y, OFFICE), quiet = scene ? 0.25 : 1, open = indoors ? 0.2 : 1;
     function near(px, py, reach) { return clamp(1 - Math.hypot(S.x - px, S.y - py) / reach); }
     var cycle = svg.getCurrentTime ? (svg.getCurrentTime() % 16) / 16 : 0, rolling = cycle < 0.22 || (cycle > 0.55 && cycle < 0.76) ? 1 : 0.08;
     SOUND.world({ road: clamp(1 - (Math.abs(S.y - 530) - 60) / 280) * open * quiet, water: Math.max(near(784, 220, 300), near(948, 862, 260)) * open * quiet,
@@ -331,7 +340,7 @@
       if (S.path && !S.path.length) { S.path = null; if (S.pathTask) { var t = S.pathTask; S.pathTask = null; arrive(t); } }
     }
     if (moved) {
-      S.clock += moved / PX_PER_MIN; S.walked += moved; phase += dt * 13; hud();
+      S.walked += moved; phase += dt * 13; hud();
       strode += moved;
       if (strode > 46) { strode = 0; var under = surface(S.x, S.y); SOUND.step(under); if (!CALM) puffs.push({ x: S.x - S.face * 7, y: S.y + 1, born: now, grass: under === 'grass' }); }
     } else phase = 0;
@@ -346,10 +355,10 @@
       SCENES.forEach(function (id) { var p = nearestSpot(id); if (Math.hypot(p[0] - S.x, p[1] - S.y) > 70) armed[id] = true; });
       if (near && near === 'c' && armed.c) { armed.c = false; S.path = null; openScene('c'); near = null; }
       else if (near && !available(near) && armed[near]) { armed[near] = false; toast(why(near)); }
-      var act = $('act'), can = near && available(near);
+      var act = $('act'), can = !!near && available(near);
       act.hidden = !can; if (can) { act.setAttribute('data-task', near); $('actText').textContent = TASK[near].open; }
     }
-    if (both) stepReveal(real);
+    if (both) stepReveal(real); else if (S && S.glide) stepGlide(real);
     if (S && !$('game').hidden) listen(now);
     if (S) draw(real);
     requestAnimationFrame(tick);
@@ -361,7 +370,9 @@
     var fw = box.width / scale, fh = box.height / scale;
     var side = box.width < 640 ? 0 : ($('todo').offsetWidth + 20) / scale, room = fw - side;
     var tx = room >= W ? (W - room) / 2 : Math.max(0, Math.min(W - room, S.x - room / 2));
-    var ty = fh >= H ? (H - fh) / 2 : Math.max(0, Math.min(H - fh, S.y - 40 - fh / 2));
+    /* on the walk after the ending, look a little past the bottom edge so the buttons never sit on you */
+    var under = S.free ? ($('roamBar').offsetHeight + 24) / scale : 0;
+    var ty = fh >= H ? (H - fh) / 2 : Math.max(0, Math.min(H - fh + under, S.y - 40 - fh / 2 + under / 2));
     if (view.snap) { view.fx = tx; view.fy = ty; view.snap = false; }
     else { var glide = 1 - Math.pow(0.0008, dt); view.fx += (tx - view.fx) * glide; view.fy += (ty - view.fy) * glide; }
     if (cam.t < 1) { cam.t = Math.min(1, cam.t + dt / cam.dur); cam.far = cam.from + (cam.to - cam.from) * ease(cam.t); }
@@ -416,29 +427,45 @@
   function words(key) { return T[key + '.' + S.type] || T[key] || ''; }
   function carried(id) {
     var d = S.did;
-    if (id === 'b' && d.w) return d.w.pick === 'grey' ? 'Your flatmate looks up: “Smart. Very grey.”' : d.w.pick === 'pink' ? 'Your flatmate looks up at your shirt, smiles, and says nothing.' : 'Your flatmate looks up: “Navy? I thought you wanted grey.”';
+    if (id === 'b' && d.w) return d.w.pick === 'grey' ? 'Your flatmate looks up: “Smart. Very grey.”' : d.w.pick === 'pink' ? 'Your flatmate looks up at your shirt, smiles, and says nothing.' : 'Your flatmate looks up: “Navy today?”';
     if (id === 'c' && d.b) return d.b.ok ? 'Breakfast went fine.' : 'That sour tomato is still with you.';
-    if (id === 'e' && d.f && d.f.reply) return d.f.reply === 'truth' ? 'Mei, who knows now, holds the lift door for you.' : 'Mei heads up by the stairs. You didn’t tell her.';
-    if (id === 'm') return S.late ? 'You are ' + S.late + ' minutes late. They are all seated.' : '';
+    if (id === 'm' && d.e) return d.e.ok ? 'You walk in with time to open your slides.' : 'The detour by the stairs cost you. You walk in as they sit down.';
     if (id === 'g' && d.m) return d.m.ok ? 'The meeting went well enough. Then your phone buzzes.' : 'You are still replaying that pause when your phone buzzes.';
-    if (id === 't' && d.g) return d.g.ok ? 'The red case is in your bag.' : 'You have to swap that case tomorrow.';
+    if (id === 't' && d.g) return d.g.ok ? 'The red case is in your bag.' : 'The case in your bag isn’t the red one, and the shop is behind you.';
     return '';
+  }
+
+  /* ---------- time jumps from one step of the day to the next ---------- */
+  function timeFor(id) { return SCHEDULE[id]; }
+  function skipLine(next) {
+    return { b: 'Dressed. Breakfast.', c: 'Breakfast done. Out into the morning.', f: S.did.c && !S.did.c.ok ? 'You cross on the next green. The working day starts.' : 'The working day starts.',
+      e: 'The report is dealt with. The meeting is upstairs.', m: 'Ten o’clock. The room is filling.', g: 'The meeting winds down. Lunchtime.',
+      t: 'Back to work. The afternoon goes by, and it’s time to leave for dinner.' }[next];
+  }
+  var skipTimer = 0;
+  function jumpTo(m, line) {
+    var from = shownTime(), el = $('skip');
+    S.clock = m; S.glide = CALM ? null : { from: from, t: 0 }; S.lightAt = CALM ? null : from;
+    el.querySelector('b').textContent = clockText(m); el.querySelector('span').textContent = line;
+    el.hidden = false; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+    clearTimeout(skipTimer); skipTimer = setTimeout(function () { el.hidden = true; }, 2600);
+  }
+  function stepGlide(dt) {
+    var k = clamp((S.glide.t += dt) / 1.2);
+    if (k >= 1) { S.glide = null; S.lightAt = null; } else S.lightAt = S.glide.from + (S.clock - S.glide.from) * ease(k);
+    hud();
   }
   function openScene(id) {
     if (!available(id)) { toast(why(id)); return; }
     paused = true; keys = {}; S.path = null; S.say = ''; $('act').hidden = true;
     var box = $('close');
-    var jumped = '';
-    function waitUntil(m, text) { if (S.clock < m) { S.clock = m; jumped = text; } }
-    if (id === 'm') { waitUntil(600, 'You wait with your slides until ten.'); S.late = Math.max(0, Math.floor(S.clock) - 600); }
-    if (id === 'g') waitUntil(760, 'You wait until lunch, when Mei texts.');
-    if (id === 't') waitUntil(1085, 'The afternoon goes by at your desk.');
+    S.glide = null; S.lightAt = null; S.clock = timeFor(id); $('skip').hidden = true;
     hud();
     scene = { id: id, answered: false, at: clockText(S.clock) };
     var kicker = (T[id + '.kicker'] || '').replace(/^\d\d:\d\d/, scene.at), line = carried(id);
     box.innerHTML = '<div class="card"><div class="world ' + (S.eyes ? '' : 'sim') + '">' + ART.scenes[id] + '</div><div class="panel">' +
-      '<p class="kicker">' + kicker + '</p><h2>' + T[id + '.h'] + '</h2>' + (jumped ? '<p class="carry">' + jumped + '</p>' : '') + (line ? '<p class="carry">' + line + '</p>' : '') +
-      '<p class="q">' + T[id + '.q'] + '</p><div class="feedback" id="fb" hidden></div><div class="dlg" id="dlg" hidden><div class="who">' + (T['f.who'] || '') + '</div><span id="dlgText"></span><div class="replies" id="replies"><button data-r="laugh">' + T['f.r.laugh'] + '</button><button data-r="truth">' + T['f.r.truth'] + '</button></div></div>' +
+      '<p class="kicker">' + kicker + '</p><h2>' + T[id + '.h'] + '</h2>' + (line ? '<p class="carry">' + line + '</p>' : '') +
+      '<p class="q">' + T[id + '.q'] + '</p><div class="feedback" id="fb" hidden></div><div class="dlg" id="dlg" hidden><div class="who">' + (T['f.who'] || '') + '</div><span id="dlgText"></span><div class="replies" id="replies"><button data-r="laugh">' + words('f.r.laugh') + '</button><button data-r="truth">' + words('f.r.truth') + '</button></div></div>' +
       '<div class="datacard" id="dc" hidden><div class="stat">' + (T[id + '.dc.stat'] || '') + '</div><div class="lab">' + (T[id + '.dc.lab'] || '') + '</div><div class="src">' + (T[id + '.dc.src'] || '') + '</div></div>' +
       '<div class="row"><button class="btn" data-do="done" hidden id="go">Keep walking ›</button><button class="btn ghost" data-do="peek" hidden id="peek">Hold to see typical colours</button><button class="btn ghost" data-do="close" id="later">Not now</button></div></div></div>';
     var seenAt = svg.getBoundingClientRect();
@@ -449,39 +476,46 @@
   function focusIn(box) { var h = box.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch (e) {} } }
   function later(fn, ms) { var mine = scene; setTimeout(function () { if (scene === mine) fn(); }, ms); }
   function reveal(sel, ms) { later(function () { var el = $(sel); if (!el) return; el.hidden = false; if (sel === 'peek') { try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} } }, ms); }
+  /* a wrong answer is described as the one actually picked ({C} = its name) */
+  function wrongWords(base, pick) {
+    var ks = [base + '.' + pick + '.' + S.type, base + '.' + S.type, base + '.' + pick], i;
+    for (i = 0; i < ks.length; i++) if (T[ks[i]]) return T[ks[i]].replace('{C}', pick);
+    return (T[base] || '').replace('{C}', pick);
+  }
   function answer(btn) {
     if (!scene || scene.answered) return;
     var id = scene.id, field = id === 'f';
     var ok = id === 'w' ? btn.getAttribute('data-k') === 'grey' : field ? btn.classList.contains('err') : btn.getAttribute('data-correct') === '1';
-    var pick = btn.getAttribute('data-k') || btn.getAttribute('data-name') || null;
+    var pick = btn.getAttribute('data-k') || btn.getAttribute('data-name') || btn.getAttribute('data-line') || null;
     scene.answered = true;
     S.did[id] = { ok: ok, pick: pick, at: scene.at }; S.order.push(id);
     S.guesses++; if (ok) S.right++; if (!ok || field) S.friction++;
     SOUND.chime(ok);
     [].forEach.call($('close').querySelectorAll('.choice,.field'), function (o) { o.classList.add('dim'); });
     btn.classList.remove('dim'); btn.classList.add('picked');
-    var key = id === 'w' ? 'fb.w.' + pick : field ? 'f.fb.' + (ok ? 'ok' : 'no') : 'fb.' + id + (ok ? '.ok' : '.no');
-    var fb = $('fb'); fb.innerHTML = words(key) + (id === 'm' && S.did.w && S.did.w.pick === 'pink' ? T['fb.m.pink'] : '') +
+    var said = id === 'w' ? words('fb.w.' + pick) : field ? words('f.fb.' + (ok ? 'ok' : 'no')) : ok ? words('fb.' + id + '.ok') : wrongWords('fb.' + id + '.no', pick);
+    var fb = $('fb'); fb.innerHTML = said + (id === 'm' && S.did.w && S.did.w.pick === 'pink' ? T['fb.m.pink'] : '') +
       (id === 'g' && S.did.f && S.did.f.reply === 'truth' ? ' <em>Mei’s next text lands a second later: “It’s the middle one, by the way.”</em>' : ''); fb.hidden = false;
     $('later').hidden = true;
-    if (field) { $('dlgText').textContent = T['f.dlg.start']; reveal('dlg', 600); }
+    if (field) { $('dlgText').textContent = words('f.dlg.start'); reveal('dlg', 600); }
     else { reveal('dc', 450); reveal('go', 750); reveal('peek', 750); }
     hud(); todo();
   }
   function reply(r2) {
-    S.did.f.reply = r2; $('dlgText').textContent = T[r2 === 'truth' ? 'f.dlg.truth' : 'f.dlg.laugh']; $('replies').hidden = true;
+    S.did.f.reply = r2; $('dlgText').textContent = words(r2 === 'truth' ? 'f.dlg.truth' : 'f.dlg.laugh'); $('replies').hidden = true;
     reveal('dc', 450); reveal('go', 750); reveal('peek', 750);
   }
   function closeScene() {
     var id = scene && scene.id, done = scene && scene.answered;
     $('close').hidden = true; $('close').innerHTML = ''; scene = null;
     if (done) {
-      var ok = S.did[id].ok;
-      var mins = { w: 6, b: 8, c: ok ? 1 : 6, f: 20, e: ok ? 2 : 6, m: 45, g: 8, t: ok ? 25 : 45 }[id];
-      S.clock += mins; S.say = THOUGHT[id][ok ? 0 : 1]; S.sayUntil = Date.now() + 3600;
-      if (id === 'e') { S.x = 610; S.y = 896; S.say = ok ? 'Floor 12. Through you go.' : 'Wrong floor. You take the stairs back up.'; }
+      var ok = S.did[id].ok, next = step();
+      S.say = thought(id, S.did[id]); S.sayUntil = Date.now() + (next ? 5600 : 3600);
+      if (id === 'e') { S.x = 610; S.y = 896; }
       if (id === 'c') { S.y = S.y < 530 ? 618 : 444; S.x = 660; }
-      if (id === 'm') toast('Your phone buzzes: Mei needs a favour at the shop.');
+      /* after the errand you go back to work, and leave from the office in the evening */
+      if (id === 'g') { S.x = 270; S.y = 748; S.face = 1; S.path = null; view.snap = true; }
+      if (next) jumpTo(timeFor(next), skipLine(next));
     }
     hud(); todo(); paintTown();
     if (done && id === 't') { endDay(); return; }
@@ -493,32 +527,47 @@
     w: function (d) { return d.pick === 'grey' ? 'Picked the grey shirt.' : d.pick === 'pink' ? 'Wore orchid pink, believing it was grey.' : 'Played safe with navy.'; },
     b: function (d) { return d.ok ? 'Ate the ripe tomato.' : 'Ate the unripe tomato.'; },
     c: function (d) { return d.ok ? 'Made the light.' : 'Waited out a green light.'; },
-    f: function (d) { return (d.ok ? 'Found the flagged field' : 'Clicked the wrong field') + (d.reply === 'truth' ? ', and told Mei why.' : ', and laughed it off.'); },
-    e: function (d) { return d.ok ? 'Read the right lift button.' : 'Took the wrong floor.'; },
-    m: function (d) { return (d.ok ? 'Pointed at Marketing from memory' : 'Pointed at the wrong bar in your own talk') + (S.late ? ', ' + S.late + ' minutes late.' : '.'); },
+    f: function (d) { return (d.ok ? 'Found the flagged field' : 'Clicked the wrong field') + (d.reply === 'truth' ? ', and told Mei about your eyes.' : ', and let it pass.'); },
+    e: function (d) { return d.ok ? 'Read the right lift button.' : 'Got out at floor ' + d.pick + ', not 12.'; },
+    m: function (d) { return d.ok ? 'Pointed at Marketing.' : 'Pointed at the wrong bar in your own talk.'; },
     g: function (d) { return d.ok ? 'Bought the red case.' : 'Bought a case that was not red.'; },
     t: function (d) { return d.ok ? 'Changed to the right line.' : 'Rode three stops the wrong way.'; }
   };
   function endDay() {
-    paused = true; S.clock = Math.max(S.clock, 1170); hud();
+    paused = true; S.glide = null; S.lightAt = null; S.clock = HOME_TIME; $('skip').hidden = true; hud();
     var rows = S.order.map(function (id) { var d = S.did[id]; return '<li class="' + (d.ok ? 'ok' : 'no') + '"><span class="t">' + d.at + '</span><span class="m">' + (d.ok ? '✓' : '✕') + '</span><span>' + BACK[id](d) + '</span></li>'; });
     var sunset = '<svg viewBox="0 0 700 400">' + ART.sunset + '</svg>';
-    $('end').innerHTML = '<div class="card tall"><p class="kicker">' + clockText(S.clock) + ' · Home</p><h2>The day, read back.</h2><div class="sunset"><div class="sim" id="sunsetArt">' + sunset + '</div></div><ol class="recap">' + rows.join('') + '</ol>' +
+    $('end').innerHTML = '<div class="card tall"><p class="kicker">' + clockText(S.clock) + ' · Dinner, across town</p><h2>The day, read back.</h2><div class="sunset"><div class="sim" id="sunsetArt">' + sunset + '</div></div><ol class="recap">' + rows.join('') + '</ol>' +
       '<p class="stats">' + S.friction + (S.friction === 1 ? ' moment' : ' moments') + ' of friction · ' + S.right + '/' + S.guesses + ' guesses right · ' + Math.round(S.walked / 20) + ' metres walked</p><p class="reveal" id="reveal" hidden></p>' +
-      '<div class="row"><button class="btn" data-do="eyes">✦ Open your eyes</button><button class="btn" data-do="data" hidden>Now the real charts →</button><button class="btn ghost" data-do="again">Play the day again</button></div></div>';
+      '<div class="row"><button class="btn" data-do="eyes">✦ Open your eyes</button><button class="btn" data-do="data" hidden>Now the real charts →</button><button class="btn ghost" data-do="roam" hidden>Walk around town</button><button class="btn ghost" data-do="again">Play the day again</button></div></div>';
     $('end').hidden = false; $('end').scrollTop = 0; focusIn($('end'));
   }
 
+  /* ---------- afterwards: the town is yours, through either pair of eyes ---------- */
+  function roam() {
+    stopReveal(); S.free = true; S.eyes = true; S.lightAt = 720; S.path = null; S.pathTask = null; keys = {};
+    $('end').hidden = true; $('skip').hidden = true; document.body.classList.add('roaming'); $('roamBar').hidden = false;
+    S.say = '“Nowhere I have to be.”'; S.sayUntil = Date.now() + 4200;
+    eyesButton(); view.snap = true; paintTown(); hud(); paused = false;
+  }
+  function endRoam() {
+    document.body.classList.remove('roaming'); $('roamBar').hidden = true;
+    if (!S || !S.free) return;
+    S.free = false; S.lightAt = null; S.say = ''; paused = true; keys = {};
+  }
+  function swapEyes() { S.eyes = !S.eyes; eyesButton(); paintTown(); hud(); }
+  function eyesButton() { $('swap').textContent = S.eyes ? 'See it through your eyes' : 'See it as everyone else does'; $('swap').setAttribute('aria-pressed', !S.eyes); }
+
   /* ---------- start ---------- */
   function begin(type, hidden) {
-    stopReveal(); SOUND.start(); S = fresh(type, hidden); armed = {}; bumped = {}; puffs = [];
+    stopReveal(); endRoam(); SOUND.start(); $('skip').hidden = true; S = fresh(type, hidden); armed = {}; bumped = {}; puffs = [];
     CARS.forEach(function (k, i) { k.x = [60, 900, 1300, 300][i]; });
     document.body.setAttribute('data-vision', type);
     $('start').hidden = true; $('end').hidden = true; $('close').hidden = true; $('game').hidden = false;
     view.snap = true; paintTown(); hud(); todo(); paused = false;
     /* the day opens on the whole town and comes down to you */
     camTo(CALM ? 0 : 1, 0); if (!CALM) camTo(0, 2.8);
-    S.say = '“Two hours. Get dressed first.”'; S.sayUntil = Date.now() + 6600;
+    S.say = '“Presentation at ten. Get dressed first.”'; S.sayUntil = Date.now() + 6600;
   }
   document.addEventListener('click', function (ev) {
     var t = ev.target.closest ? ev.target.closest('button') : null; if (!t) return;
@@ -532,13 +581,15 @@
     if (t.hasAttribute('data-r')) { reply(t.getAttribute('data-r')); return; }
     var act = t.getAttribute('data-do');
     if (act === 'close' || act === 'done') closeScene();
-    else if (act === 'again') { stopReveal(); SOUND.quiet(); $('end').hidden = true; if (EMBED) { begin(S.type, S.hidden); return; } $('game').hidden = true; $('start').hidden = false; paused = true; backdrop('normal'); }
+    else if (act === 'again') { stopReveal(); endRoam(); SOUND.quiet(); $('end').hidden = true; if (EMBED) { begin(S.type, S.hidden); return; } $('game').hidden = true; $('start').hidden = false; paused = true; backdrop('normal'); }
     else if (act === 'data') handBack();
-    else if (act === 'leave') { SOUND.quiet(); tell({ tte: 'leave' }); }
+    else if (act === 'leave') { if (!step()) handBack(); else { SOUND.quiet(); tell({ tte: 'leave' }); } }
+    else if (act === 'roam') { t.blur(); roam(); }
+    else if (act === 'swap') { t.blur(); swapEyes(); }
     else if (act === 'eyes') { t.blur(); startReveal(); }
     else if (act === 'back') readBack();
   });
-  function readBack() { stopReveal(); $('end').hidden = false; $('end').scrollTop = 0; focusIn($('end')); }
+  function readBack() { stopReveal(); endRoam(); S.eyes = true; $('end').hidden = false; $('end').scrollTop = 0; focusIn($('end')); }
   function toggleSound() { SOUND.set(!SOUND.isOn()); soundButton(); }
   function soundButton() { var b = $('sound'), v = SOUND.isOn(); b.setAttribute('aria-pressed', v); b.title = v ? 'Sound is on (M)' : 'Sound is off (M)'; }
   $('split').addEventListener('input', function () { if (!both) return; both.split = this.value / 100; both.touched = true; });
@@ -547,7 +598,7 @@
   ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function () { peek(false); }); });
   /* the physical key, so walking works on any keyboard layout and with a Chinese input method switched on */
   var KEY = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right' };
-  var LETTER = { w: 'KeyW', a: 'KeyA', s: 'KeyS', d: 'KeyD', e: 'KeyE', m: 'KeyM' };
+  var LETTER = { w: 'KeyW', a: 'KeyA', s: 'KeyS', d: 'KeyD', e: 'KeyE', m: 'KeyM', v: 'KeyV' };
   function keyName(e) { return e.code || LETTER[String(e.key).toLowerCase()] || e.key; }
   document.addEventListener('keydown', function (e) {
     /* Cmd and Ctrl shortcuts (close tab, reload, bookmark) belong to the browser; a Mac also swallows the key-up under Cmd */
@@ -555,6 +606,7 @@
     if (e.target.closest && e.target.closest('[data-do="peek"]') && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); peek(true); return; }
     if (keyName(e) === 'KeyM' && !e.repeat && !$('game').hidden) { toggleSound(); return; }
     if (both) { if (e.key === 'Escape') readBack(); return; }
+    if (S && S.free) { if (e.key === 'Escape') { readBack(); return; } if (keyName(e) === 'KeyV' && !e.repeat) { swapEyes(); return; } }
     if (scene) { if (e.key === 'Escape' && (!scene.answered || !($('go') || {}).hidden)) closeScene(); return; }
     if (paused) return;
     var k = keyName(e);
@@ -612,7 +664,7 @@
   /* browsers let sound start only from the player's own tap or key */
   ['pointerup', 'keydown', 'click'].forEach(function (n) { document.addEventListener(n, function () { if (!$('game').hidden) SOUND.start(); }, true); });
   if (EMBED) {
-    document.body.classList.add('embed'); $('leave').hidden = false; $('revealBar').querySelector('[data-do="data"]').hidden = false;
+    document.body.classList.add('embed'); $('leave').hidden = false; $('revealBar').querySelector('[data-do="data"]').hidden = false; $('roamBar').querySelector('[data-do="data"]').hidden = false;
     if (MATRIX[QUERY.type]) begin(QUERY.type, QUERY.hidden === '1');
   }
   window.FREE_GAME = { state: function () { return S; }, route: route, open: openScene, spot: SPOT, step: step, onPath: onPath, paint: function () { view.snap = true; camTo(0, 0); paintTown(); hud(); todo(); }, reveal: function () { return both; }, view: function () { return view; } };

@@ -73,9 +73,9 @@ window.TOWN = (function () {
     /* paths up to the doors */
     [[258, 396, 74, 14], [1176, 396, 78, 14], [232, 650, 78, 46], [1080, 650, 118, 56]].forEach(function (a) { o += r(a[0], a[1], a[2], a[3], u('pave'), 'rx="5"'); });
     o += line('M668 412C660 346 704 330 694 282S646 190 672 128S690 70 720 40', '#9c8f78', 31) + line('M668 412C660 346 704 330 694 282S646 190 672 128S690 70 720 40', '#d3c6ab', 24) + line('M668 412C660 346 704 330 694 282S646 190 672 128S690 70 720 40', '#bfb094', 3, 'stroke-dasharray="2 13"');
-    /* signal */
-    o += c(742, 418, 34, u('halo')) + el(756, 468, 18, 6, '#0d1a12', 'opacity=".3"') + r(738, 424, 8, 44, '#2c2f3a', 'rx="3"') + r(724, 358, 36, 78, '#22242e', 'rx="10"') + r(728, 362, 28, 70, '#15161d', 'rx="8"') + c(742, 376, 9, '#43201b') + c(742, 397, 9, '#45401b') +
-      '<circle cx="742" cy="418" r="9.5" fill="#47d46a"><animate attributeName="opacity" values="1;.55;1" dur="1.6s" repeatCount="indefinite"/></circle>' + c(739, 415, 3, '#d8ffe0');
+    /* signal: one lamp only, so its position says nothing */
+    o += c(742, 388, 34, u('halo')) + el(756, 468, 18, 6, '#0d1a12', 'opacity=".3"') + r(738, 402, 8, 66, '#2c2f3a', 'rx="3"') + r(724, 370, 36, 36, '#22242e', 'rx="10"') + r(728, 374, 28, 28, '#15161d', 'rx="8"') +
+      '<circle cx="742" cy="388" r="9.5" fill="#47d46a"><animate attributeName="opacity" values="1;.55;1" dur="1.6s" repeatCount="indefinite"/></circle>' + c(739, 385, 3, '#d8ffe0');
 
     /* ---------- home ---------- */
     for (x = 40; x <= 530; x += 20) o += r(x, 50, 7, 20, '#f1e7d2', 'rx="3"');
