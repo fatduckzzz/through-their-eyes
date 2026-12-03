@@ -33,7 +33,7 @@
   var SHIRTS = { grey: '#8d8f98', pink: '#b45aa0', navy: '#2e3f6e', pj: '#6d7fa8' };
   function shirtColour() { return SHIRTS[(did.w && did.w.pick) || 'pj']; }
   function figure(mood) {
-    var mouth = mood === 'good' ? 'M-6 -63 q6 6 12 0' : mood === 'bad' ? 'M-6 -59 q6 -6 12 0' : 'M-5 -61 h10';
+    var mouth = 'M-5 -61 h10';       /* one calm face, whatever happened */
     return '<g class="me me-' + (mood || 'think') + '">' +
       '<ellipse cx="0" cy="2" rx="24" ry="4" fill="#000" opacity=".35"/>' +
       '<path class="leg leg-a" d="M-5 -24 L-7 0" stroke="#3b4256" stroke-width="9" stroke-linecap="round"/>' +
@@ -51,7 +51,7 @@
   var THOUGHT = {
     w: ['“The grey one. Which is the grey one?”', '“Grey. I think. Let’s go.”', '“Hope that was grey.”'],
     b: ['“Ripe or not? Squeeze? Sniff? Guess?”', '“Lucky. It tastes right.”', '“Crunchy. Sour. Wrong one.”'],
-    c: ['“Top or bottom? Think position.”', '“Across. Just in time.”', '“I stood there while everyone else crossed.”'],
+    c: ['“What is that lamp telling me?”', '“Across. Just in time.”', '“I stood there while everyone else crossed.”'],
     f: ['“Which box is red? They all look like boxes.”', '“Fixed. Don’t ask me how.”', '“Wrong box. Again.”'],
     e: ['“Which button is lit up?”', '“Got it before the doors shut.”', '“Wrong floor.”'],
     m: ['“Green bar. Smile. Count the bars.”', '“Third one. I remembered the order.”', '“Everyone saw that.”'],
@@ -82,7 +82,6 @@
     if (id === 'f' && did.c) return did.c.ok ? 'You made the light, so you are at your desk on time.' : 'You missed the light. You slip in six minutes late, and the bounced report is already waiting.';
     if (id === 'e' && did.f && did.f.reply) return did.f.reply === 'truth' ? 'Mei, who knows now, holds the lift door for you.' : 'Mei heads up by the stairs. You didn’t tell her.';
     if (id === 'm' && did.e) return did.e.ok ? 'You walk in with two minutes to open your slides.' : 'The wrong floor cost you. You walk in as they sit down.';
-    if (id === 'g' && did.f && did.f.reply === 'truth') return 'Mei adds a second text: “Middle one. Figured I’d just tell you.”';
     if (id === 'g' && did.m) return did.m.ok ? 'The meeting went well enough. Then your phone buzzes.' : 'You are still replaying that pause in the meeting when your phone buzzes.';
     if (id === 't' && did.g) return did.g.ok ? 'The red case is in your bag. One thing off the list.' : 'You have to swap that case tomorrow. Now, home.';
     return '';
@@ -99,7 +98,7 @@
   var LINES = {
     w: function (d) { return d.pick === 'grey' ? 'Picked the grey shirt.' : d.pick === 'pink' ? 'Wore orchid pink, believing it was grey.' : 'Played safe with navy.'; },
     b: function (d) { return d.ok ? 'Ate the ripe tomato.' : 'Ate the unripe tomato.'; },
-    c: function (d) { return d.ok ? 'Crossed on the lamp’s position.' : 'Waited out a green light and ran late.'; },
+    c: function (d) { return d.ok ? 'Made the light.' : 'Waited out a green light and ran late.'; },
     f: function (d) { return (d.ok ? 'Found the flagged field' : 'Clicked the wrong field') + (d.reply === 'truth' ? ', and told Mei why.' : d.reply ? ', and laughed it off.' : '.'); },
     e: function (d) { return d.ok ? 'Read the right lift button.' : 'Took the wrong floor.'; },
     m: function (d) { return d.ok ? 'Pointed at Marketing from memory.' : 'Pointed at the wrong bar in your own talk.'; },
@@ -128,6 +127,8 @@
         var ok = id === 'w' ? b.getAttribute('data-k') === 'grey' : id === 'f' ? b.classList.contains('err') : b.getAttribute('data-correct') === '1';
         did[id] = { ok: ok, pick: b.getAttribute('data-k') || b.getAttribute('data-name') || null };
         if (id === 'c') late.f = ok ? 0 : 6;
+        /* if you told Mei, she helps, but only once you have chosen (app.js has just written the feedback) */
+        if (id === 'g' && did.f && did.f.reply === 'truth') $('fb-g').insertAdjacentHTML('beforeend', ' <em>Mei’s next text lands a second later: “It’s the middle one, by the way.”</em>');
         paintMe(id);
       });
     });

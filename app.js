@@ -21,7 +21,7 @@
   }
 
   var hud=document.getElementById('hud'), prog=document.getElementById('prog');
-  var order=['hero','choose','brief','w','b','c','f','e','m','g','t','sunset','flamingo','voices','twist','evidence','charts','browse','lab','wins','done'];
+  var order=['hero','choose','brief','w','b','c','f','e','m','g','t','sunset','charts','browse','flamingo','voices','twist','evidence','lab','wins','done'];
   var state={type:null,hidden:false,baseline:5,post:5,confidence:null,moment:null,open:"",recorded:false,
              shirt:null,frictions:0,correct:0,guesses:0,openedUp:null};
   var twTimer=null;
@@ -61,11 +61,18 @@
     updateQuicknav(id);
     for(var hi=0;hi<showHooks.length;hi++){ try{ showHooks[hi](id); }catch(err){ if(window.console) console.error(err); } }
     if(id==='sunset') prepSunset();
+    if(id==='charts'){ var br=document.getElementById('dayBridge'); if(br) br.hidden=!state.guesses; }
     if(id==='twist') setTimeout(animateTwist,120);
     /* 单页切屏时 IntersectionObserver 只看得到当前这一屏，
        这里补记一次，保证 sectionsSeen 覆盖真实的浏览路径 */
   }
-  window.TTE_APP={ show:function(id){ show(id); }, onShow:function(fn){ showHooks.push(fn); }, getType:function(){ return state.type; }, getStats:function(){ return {frictions:state.frictions, correct:state.correct, guesses:state.guesses}; } };
+  window.TTE_APP={ show:function(id){ show(id); }, onShow:function(fn){ showHooks.push(fn); }, getType:function(){ return state.type; }, getStats:function(){ return {frictions:state.frictions, correct:state.correct, guesses:state.guesses}; },
+    isHidden:function(){ return !!state.hidden; },
+    /* the walked day (town-link.js) hands its result back here, and the data follows */
+    finishDay:function(r){
+      state.frictions=+r.frictions||0; state.correct=+r.correct||0; state.guesses=+r.guesses||0; state.shirt=r.shirt||null; state.openedUp=r.reply||null;
+      document.getElementById('hudFr').textContent=state.frictions; body.classList.add('eyes-open'); updateVisionBadge(); show('charts');
+    } };
   document.querySelectorAll('[data-go]').forEach(function(b){ b.addEventListener('click',function(){ show(b.getAttribute('data-go')); }); });
   updateQuicknav('hero');
 
