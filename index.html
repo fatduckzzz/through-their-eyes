@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="style.css?v=8">
 <link rel="stylesheet" href="style2.css?v=8">
 <link rel="stylesheet" href="style3.css?v=36">
+<link rel="stylesheet" href="day.css?v=1">
 </head>
 <body data-vision="normal" data-arm="n">
 
@@ -754,18 +755,11 @@
         </div>
         <div class="csstage">
           <div class="csviz active" data-step="0">
-            <img src="assets/tube_map.png" alt="London Underground map before accessibility improvements" loading="lazy" onerror="this.style.display='none';this.parentElement.querySelector('.cslabel').style.display='none'">
+            <img src="assets/tube_map.png" alt="The standard London Underground map" loading="lazy" onerror="this.style.display='none';this.parentElement.querySelector('.cslabel').style.display='none'">
             <div class="cslabel" data-i="wins.cs.l0"></div>
           </div>
-          <div class="csviz" data-step="1">
-            <img src="assets/tube_map.png" alt="London Underground map with pattern overlays for colour-blind access" loading="lazy" onerror="this.style.display='none';this.parentElement.querySelector('.cslabel').style.display='none'" style="filter:saturate(1.1)">
-            <svg viewBox="0 0 360 220" aria-hidden="true" style="position:absolute;inset:0;padding:18px;pointer-events:none;opacity:.7">
-              <g stroke="#000" stroke-width="2.5" fill="none">
-                <line x1="50" y1="62" x2="310" y2="62" stroke-dasharray="6 4"/>
-                <line x1="50" y1="94" x2="310" y2="94" stroke-dasharray="2 3"/>
-                <line x1="50" y1="126" x2="310" y2="126" stroke-dasharray="10 5"/>
-              </g>
-            </svg>
+          <div class="csviz" data-step="1" style="padding-bottom:34px">
+            <svg viewBox="0 0 360 196" role="img" aria-label="A sketch of two Tube lines that cross. With colour only, deuteranopia turns the red and green lines into two similar olive lines. With a striped pattern on one line they stay easy to tell apart."><g font-family="Hanken Grotesk, sans-serif" font-size="11" fill="#e9e5da" text-anchor="middle"><text x="140" y="14">Colour only</text><text x="286" y="14">Colour + pattern</text><text x="34" y="55">Typical</text><text x="34" y="68">vision</text><text x="34" y="132">Deutera-</text><text x="34" y="145">nopia</text></g><rect x="74" y="24" width="132" height="62" rx="8" fill="#f4f1ea"/><path d="M84 41 H118 L162 69 H196" fill="none" stroke="#e32017" stroke-width="7" stroke-linejoin="round"/><path d="M84 69 H118 L162 41 H196" fill="none" stroke="#00782a" stroke-width="7" stroke-linejoin="round"/><circle cx="96" cy="41" r="4" fill="#fff" stroke="#14141a" stroke-width="2"/><circle cx="184" cy="69" r="4" fill="#fff" stroke="#14141a" stroke-width="2"/><circle cx="96" cy="69" r="4" fill="#fff" stroke="#14141a" stroke-width="2"/><circle cx="184" cy="41" r="4" fill="#fff" stroke="#14141a" stroke-width="2"/><rect x="220" y="24" width="132" height="62" rx="8" fill="#f4f1ea"/><path d="M230 41 H264 L308 69 H342" fill="none" stroke="#e32017" stroke-width="7" stroke-linejoin="round"/><path d="M230 69 H264 L308 41 H342" fill="none" stroke="#00782a" stroke-width="7" stroke-linejoin="round"/><path d="M230 69 H264 L308 41 H342" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 4" stroke-linejoin="round"/><circle cx="242" cy="41" r="4" fill="#fff" stroke="#14141a" stroke-width="2"/><circle cx="330" cy="69" r="4" fill="#fff" stroke="#14141a" stroke-width="2"/><circle cx="242" cy="69" r="4" fill="#fff" stroke="#14141a" stroke-width="2"/><circle cx="330" cy="41" r="4" fill="#fff" stroke="#14141a" stroke-width="2"/><rect x="74" y="100" width="132" height="62" rx="8" fill="#f4f1ea"/><path d="M84 117 H118 L162 145 H196" fill="none" stroke="#947e00" stroke-width="7" stroke-linejoin="round"/><path d="M84 145 H118 L162 117 H196" fill="none" stroke="#6f622f" stroke-width="7" stroke-linejoin="round"/><circle cx="96" cy="117" r="4" fill="#fff" stroke="#14141a" stroke-width="2"/><circle cx="184" cy="145" r="4" fill="#fff" stroke="#14141a" stroke-width="2"/><circle cx="96" cy="145" r="4" fill="#fff" stroke="#14141a" stroke-width="2"/><circle cx="184" cy="117" r="4" fill="#fff" stroke="#14141a" stroke-width="2"/><rect x="220" y="100" width="132" height="62" rx="8" fill="#f4f1ea"/><path d="M230 117 H264 L308 145 H342" fill="none" stroke="#947e00" stroke-width="7" stroke-linejoin="round"/><path d="M230 145 H264 L308 117 H342" fill="none" stroke="#6f622f" stroke-width="7" stroke-linejoin="round"/><path d="M230 145 H264 L308 117 H342" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 4" stroke-linejoin="round"/><circle cx="242" cy="117" r="4" fill="#fff" stroke="#14141a" stroke-width="2"/><circle cx="330" cy="145" r="4" fill="#fff" stroke="#14141a" stroke-width="2"/><circle cx="242" cy="145" r="4" fill="#fff" stroke="#14141a" stroke-width="2"/><circle cx="330" cy="117" r="4" fill="#fff" stroke="#14141a" stroke-width="2"/></svg>
             <div class="cslabel" data-i="wins.cs.l1"></div>
           </div>
           <div class="csviz" data-step="2">
@@ -1183,6 +1177,7 @@
         <a href="https://www.npa.go.jp/bureau/traffic/seibi2/annzen-shisetu/hyoushiki-shingouki/onkyou.html" target="_blank" rel="noopener"><b>Japan National Police Agency</b><span> · Count of audible pedestrian signal devices (in Japanese).</span></a>
         <a href="https://www.pref.hiroshima.lg.jp/site/police/055-05599-shingo-arekore.html" target="_blank" rel="noopener"><b>Hiroshima Prefectural Police</b><span> · Why the go light is called blue and when lamps changed (in Japanese).</span></a>
         <a href="https://mappinglondon.co.uk/2014/colourblind-tube-map/" target="_blank" rel="noopener"><b>Mapping London</b><span> · The 2013 Colourblind Tube Map app and its patterned lines.</span></a>
+        <a href="https://tfl.gov.uk/cdn/static/cms/documents/bw-large-print-tube-map.pdf" target="_blank" rel="noopener"><b>Transport for London</b><span> · Large-print Tube map in black and white (PDF).</span></a>
         <a href="https://techcrunch.com/2020/10/06/googles-new-logos-are-bad" target="_blank" rel="noopener"><b>TechCrunch (2020)</b><span> · Critics on the 2020 Workspace icons.</span></a>
         <a href="https://workspaceupdates.googleblog.com/2026/05/introducing-fresh-visual-identity-for-Google-Workspace-app-icons.html" target="_blank" rel="noopener"><b>Google Workspace Updates (2026)</b><span> · The May 2026 icon redesign.</span></a>
         <a href="https://www.datawrapper.de/docs/automatic-colorblind-check" target="_blank" rel="noopener"><b>Datawrapper docs</b><span> · Automatic colour-blind check in the chart editor.</span></a>
@@ -1294,7 +1289,7 @@
     </div>
   </section>
 </main>
-<script src="i18n.js?v=12"></script>
+<script src="i18n.js?v=13"></script>
 <script src="cvd.js?v=7"></script>
 <script src="analyse.js?v=7"></script>
 <script src="audit-data.js?v=9"></script>
@@ -1312,5 +1307,6 @@
 <script src="extras.js?v=3"></script>
 <script src="fx.js?v=7"></script>
 <script src="lens.js?v=1"></script>
+<script src="day.js?v=1"></script>
 </body>
 </html>
