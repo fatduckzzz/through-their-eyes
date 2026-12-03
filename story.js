@@ -90,11 +90,11 @@
     }
     function kind(k) { for (var i = 0; i < SAMPLE.byKind.length; i++) if (SAMPLE.byKind[i].kind === k) return SAMPLE.byKind[i]; }
     var any = SAMPLE.need;
-    card('all', pct(any, SAMPLE.ne) + '%', 'of the charts hold a pair of colours that merges for some type of colour vision and that nothing but colour tells apart', any + ' of ' + SAMPLE.ne + ' · 95% interval ' + SAMPLE.ci[0] + '–' + SAMPLE.ci[1] + '%. ' + SAMPLE.set + ' of the 120 charts use a single colour and are set aside. The checker first flagged ' + SAMPLE.flag + '; ' + SAMPLE.any + ' held a confirmed pair, and labels rescued ' + SAMPLE.resc + ' of those.');
+    card('all', pct(any, SAMPLE.ne) + '%', 'of charts with two or more colours have two that merge, with only colour to tell them apart', any + ' of ' + SAMPLE.ne + ' charts');
     var sc = kind('scatter'), ln = kind('line'), mp = kind('map');
-    card('scatter', pct(sc.need, sc.n) + '%', 'of scatter plots, where six continents are told apart by colour and a legend, and only some points are named', sc.need + ' of ' + sc.n + ' · 95% interval ' + sc.ci[0] + '–' + sc.ci[1] + '%');
-    card('line', pct(ln.need, ln.n) + '%', 'of line charts with two or more lines. Most label their lines at the end, which rescued ' + ln.resc + ' of the ' + ln.any + ' with a confirmed pair', ln.need + ' of ' + ln.n + ' · 95% interval ' + ln.ci[0] + '–' + ln.ci[1] + '%');
-    card('map', pct(mp.need, mp.n) + '%', 'of maps. The checker flagged ' + pct(mp.flag, mp.n) + '% of them, but most of the flagged pairs are neighbouring steps of one colour scale that still differ in shade', mp.need + ' of ' + mp.n + ' · ' + mp.flag + ' flagged');
+    card('scatter', pct(sc.need, sc.n) + '%', 'of scatter plots, where continents are told apart mostly by colour', sc.need + ' of ' + sc.n);
+    card('line', pct(ln.need, ln.n) + '%', 'of line charts. Names at the ends of the lines usually save them', ln.need + ' of ' + ln.n);
+    card('map', pct(mp.need, mp.n) + '%', 'of maps. Their colour scales mostly keep a visible step in shade', mp.need + ' of ' + mp.n);
   }
   function summary() {
     if (typeof SAMPLE === 'undefined') return;

@@ -83,9 +83,10 @@ var TTEUI = (function () {
         s += '<g class="barg" tabindex="0"><title>' + esc(grp.label + ' · ' + NAMES[x] + ': ' + (grp.texts ? grp.texts[k] : v) + ' charts') + '</title>' +
              '<rect class="bar" x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + Math.max(h, 0) + '" fill="' + FILL[x] + '"/>' +
              '<rect class="bar" x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + Math.max(h, 0) + '" fill="' + PAT[x] + '"/></g>';
-        s += '<text class="val" x="' + (bx + bw / 2) + '" y="' + (by - 6) + '">' + (grp.texts ? grp.texts[k] : v) + '</text>';
+        /* on a phone the bars are too close for a number over each; the numbers stay in the tooltip and the description */
+        if (bw >= 24) s += '<text class="val" x="' + (bx + bw / 2) + '" y="' + (by - 6) + '">' + (grp.texts ? grp.texts[k] : v) + '</text>';
       });
-      s += '<text x="' + cx + '" y="' + (base + 24) + '" text-anchor="middle">' + esc(grp.label) + '</text>';
+      s += '<text x="' + cx + '" y="' + (base + 24) + '" text-anchor="middle">' + esc(narrow ? grp.label.replace(/ \(\d+\)$/, '') : grp.label) + '</text>';
     });
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     svg.innerHTML = s;

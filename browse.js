@@ -3,7 +3,7 @@
    Each flagged pair has a tier from the strict check on the chart pixels: c confirmed (the headline), b borderline (a closer call),
    o obvious shade step and x not a chart colour (both left out of the counts, listed in one line).
    Each chart with a confirmed pair was also read for labels: q L = labels rescue it, X = labels but lines cross, C = legend only (cue_review_protocol.md);
-   q2 is the second reader's letter, mentioned in the viewer where the two disagree on whether colour is needed.
+   Two readers judged these; where they disagreed on whether colour is needed, q is the author's judgement.
    Charts with one data colour (e = 0) are left out.
    The pair of eyes is applied with the same SVG colour filters the rest of the story uses. */
 (function () {
@@ -63,18 +63,9 @@
   /* how the chart tells its marks apart without colour (our reading; see the method page) */
   function cueLi(d) {
     if (!d.q) return '';
-    var head = d.q === 'L' ? 'Labelled directly' : d.q === 'X' ? 'Labelled, but lines cross' : 'Legend only';
+    var head = d.q === 'L' ? 'Labelled directly' : d.q === 'X' ? (d.k === 'line' ? 'Labelled, but lines cross' : 'Labelled, but hard to follow') : 'Legend only';
     var verdict = !has(d) ? '' : d.q === 'L' ? ' The confirmed pair does not leave a reader guessing.' : ' Colour is needed to tell the confirmed pair apart.';
-    var other = has(d) && d.q2 && (d.q === 'L') !== (d.q2 === 'L') ? ' A second reader judged this one differently: ' + (d.q2 === 'L' ? 'labels rescue it.' : 'colour is needed.') : '';
-    return '<li class="apair apair-rest"><div class="ameta"><b>' + head + '</b><span class="st">' + U.esc(d.qn) + '.' + verdict + other + '</span></div></li>';
-  }
-  function leftLine(d) {
-    var o = tier(d, 'o').length, x = tier(d, 'x').length, parts = [];
-    if (o) parts.push(o + ' kept a visible shade difference after simulation');
-    if (x) parts.push(x + (x === 1 ? ' involved a colour that is not part of the chart' : ' involved colours that are not part of the chart') + ' (an edge blend, a speck or a header band)');
-    if (!parts.length) return '';
-    var n = o + x;
-    return '<li class="apair apair-rest"><div class="ameta"><b>' + n + (n === 1 ? ' more flagged pair' : ' more flagged pairs') + ' left out</b><span class="st">' + parts.join('; ') + '. Neither counts as a clash.</span></div></li>';
+    return '<li class="apair apair-rest"><div class="ameta"><b>' + head + '</b><span class="st">' + U.esc(d.qn) + '.' + verdict + '</span></div></li>';
   }
   function fillPairs(d) {
     var list = $('brVPairs'), sum = $('brVSum'), hits = hitsFor(d), conf = confOf(d), maybe = ofEye(tier(d, 'b'));
@@ -86,19 +77,19 @@
     }
     if (!conf.length) {
       sum.innerHTML = '<b>No confirmed clash.</b> The checker flagged ' + d.f.length + (d.f.length === 1 ? ' pair' : ' pairs') + ' on this chart' + (tier(d, 'b').length ? ', but the only ones that come close are listed below as a closer call' : ', but none of them survived the check on the chart pixels') + '. That is a statement about colour pairs only: it does not mean the chart is accessible.';
-      list.innerHTML = cueLi(d) + (tier(d, 'b').map(function (f) { return U.pairLi(f, 'normal'); }).join('')) + leftLine(d); return;
+      list.innerHTML = cueLi(d) + (tier(d, 'b').map(function (f) { return U.pairLi(f, 'normal'); }).join('')); return;
     }
     hits = hits.slice().sort(function (p, q) { return (isHigh(q) - isHigh(p)) || (p.de - q.de); });
     var nHigh = hits.filter(isHigh).length;
     if (!hits.length) {
       sum.innerHTML = '<b>Nothing confirmed for ' + U.NAMES[eye].toLowerCase() + '.</b> The ' + conf.length + (conf.length === 1 ? ' pair' : ' pairs') + ' confirmed on this chart affect other types of colour vision.';
-      list.innerHTML = cueLi(d) + conf.map(function (f) { return U.pairLi(f, eye); }).join('') + maybeHtml + leftLine(d); return;
+      list.innerHTML = cueLi(d) + conf.map(function (f) { return U.pairLi(f, eye); }).join('') + maybeHtml; return;
     }
     sum.innerHTML = U.summaryHtml(hits.length, nHigh, 0, eye === 'normal' ? {} : { eye: U.NAMES[eye].toLowerCase() });
     list.innerHTML = cueLi(d) + hits.map(function (f) { return U.pairLi(f, eye); }).join('');
     var rest = conf.length - hits.length;
     if (rest > 0) list.innerHTML += '<li class="apair apair-rest"><div class="ameta"><b>' + rest + (rest === 1 ? ' more pair' : ' more pairs') + '</b><span class="st">confirmed for other types, still distinct for these eyes</span></div></li>';
-    list.innerHTML += maybeHtml + leftLine(d);
+    list.innerHTML += maybeHtml;
   }
   function close() { $('brViewer').hidden = true; var was = cur; cur = -1; [].forEach.call(grid.querySelectorAll('.br-tile.on'), function (t) { t.classList.remove('on'); }); var t = grid.querySelector('[data-i="' + was + '"]'); if (t) t.focus({ preventScroll: true }); }
 
