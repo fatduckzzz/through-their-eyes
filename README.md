@@ -36,7 +36,7 @@ The scenes, charts, lens and previews use SVG colour filters. They are 3x3 matri
 index.html     all screens and the SVG filters/patterns
 style.css      original styles        style2.css   menu, hero, charts chapter, research
 style3.css     "Prism Noir": the site-wide look (tokens, glass cards, pill labels, iris hero, marquee, chapter wipe); loads last
-fx.js          cursor light, card spotlight, colour-bar chapter wipe (all off for reduced motion and touch)
+fx.js          card spotlight, resting hidden animations, colour-bar chapter wipe (the cursor itself is a CSS picture in style3.css)
 app.js         state, navigation, scenes; exposes TTE_APP.onShow(fn)
 i18n.js        English text
 shared.js      helpers: pair list, grouped patterned bars

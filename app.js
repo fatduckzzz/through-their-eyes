@@ -279,14 +279,17 @@ document.getElementById('restartBtn').addEventListener('click',function(){ locat
   /* ambient flowing colour field */
   var cv=document.getElementById('ambient');
   if(cv && cv.getContext && !reduce && !(window.matchMedia && matchMedia('(pointer:coarse)').matches)){
-    var ctx=cv.getContext('2d'), W=2, H=2, scale=0.42;
+    var ctx=cv.getContext('2d'), W=2, H=2, scale=0.25;
     function resize(){ W=cv.width=Math.max(2,Math.floor(innerWidth*scale)); H=cv.height=Math.max(2,Math.floor(innerHeight*scale)); }
     resize(); addEventListener('resize',resize);
     var hues=[6,30,140,178,210,266], blobs=[];
     for(var i=0;i<6;i++){ blobs.push({h:hues[i], ax:Math.random()*6.283, ay:Math.random()*6.283, sx:.10+Math.random()*.10, sy:.09+Math.random()*.10, r:.48+Math.random()*.34}); }
-    var tt=0;
-    function frame(){
-      tt+=0.0022;
+    var tt=0, drawn=0;
+    function frame(now){
+      requestAnimationFrame(frame);
+      /* soft colours that drift slowly: 20 pictures a second look the same as 60, and nothing at all while the town covers the page */
+      if(now-drawn<50 || document.body.classList.contains('town-open')) return;
+      tt+=0.0022*Math.min(6,(now-drawn)/16.7); drawn=now;
       ctx.clearRect(0,0,W,H);
       ctx.globalCompositeOperation='lighter';
       for(var i=0;i<blobs.length;i++){ var b=blobs[i];
@@ -299,19 +302,21 @@ document.getElementById('restartBtn').addEventListener('click',function(){ locat
         g.addColorStop(1,'hsla('+hue+',85%,58%,0)');
         ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,rad,0,6.2832); ctx.fill();
       }
-      requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
   }
 
-  /* hero cursor-follow glow */
-  var hero=document.getElementById('hero');
-  if(hero && !reduce){
+  /* hero cursor-follow glow: only the glow itself moves (changing the whole page's style on every mouse move made it stutter) */
+  var hero=document.getElementById('hero'), glow=document.querySelector('#heroGlow i');
+  if(hero && glow && !reduce){
+    var gx=0, gy=0, due=0;
     hero.addEventListener('pointermove',function(e){
-      var r=hero.getBoundingClientRect();
-      hero.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');
-      hero.style.setProperty('--my',((e.clientY-r.top)/r.height*100).toFixed(1)+'%');
-    });
+      gx=e.clientX; gy=e.clientY;
+      if(!due) due=requestAnimationFrame(function(){
+        due=0; var r=hero.getBoundingClientRect();
+        glow.style.transform='translate3d('+Math.round(gx-r.left)+'px,'+Math.round(gy-r.top)+'px,0)';
+      });
+    },{passive:true});
   }
 })();
 

@@ -210,16 +210,27 @@ window.TOWN = (function () {
   function person(shirt, phase, who) {
     who = who || {};
     var s = phase === undefined ? 0 : Math.sin(phase) * 26, hair = who.hair || '#33262b', skin = who.skin || '#f0c09c', lift = phase === undefined ? 0 : -Math.abs(Math.cos(phase)) * 2.5;
-    function limb(d, col, w, ang, px, py, end) { return '<g transform="rotate(' + ang.toFixed(1) + ' ' + px + ' ' + py + ')">' + line(d, col, w) + end + '</g>'; }
+    function limb(d, col, w, ang, px, py, end) { return '<g class="fig-limb" transform="rotate(' + ang.toFixed(1) + ' ' + px + ' ' + py + ')">' + line(d, col, w) + end + '</g>'; }
     return el(0, 2, 22, 6, '#0d1a12', 'opacity=".32"') +
       limb('M-6 -24 L-7 -3', '#3d4766', 9, s, -6, -24, el(-8, -1, 7, 4, '#2a2430')) + limb('M6 -24 L7 -3', '#4b567a', 9, -s, 6, -24, el(9, -1, 7, 4, '#2a2430')) +
-      '<g transform="translate(0 ' + lift.toFixed(1) + ')">' +
+      '<g class="fig-body" transform="translate(0 ' + lift.toFixed(1) + ')">' +
       limb('M-13 -45 L-19 -28', shirt, 7.5, -s * 0.8, -13, -45, c(-20, -26, 4.2, skin)) +
       p('M-15 -47 q3 -7 15 -7 q12 0 15 7 l2 24 q-17 7 -34 0z', shirt) + p('M6 -53 q8 2 9 6 l2 24 q-5 2 -9 3z', '#14101c', 'opacity=".16"') + p('M-7 -53 l7 8 l7 -8 q-7 -3 -14 0z', skin) +
       (who.bag ? line('M-11 -50 L13 -27', '#7a4a2c', 3.4) + r(7, -31, 17, 15, '#a9663b', 'rx="4"') + r(7, -31, 17, 6, '#c27c4c', 'rx="3"') : '') +
       limb('M13 -45 L19 -28', shirt, 7.5, s * 0.8, 13, -45, c(20, -26, 4.2, skin)) +
       c(0, -68, 17, skin) + p(HAIR[who.style || 0], hair) + el(-5, -68, 2.1, 2.7, '#2a2023') + el(7, -68, 2.1, 2.7, '#2a2023') + c(-4.3, -69, .8, '#ffffff') + c(7.7, -69, .8, '#ffffff') +
       el(-10, -62, 3.6, 2.2, '#e57f78', 'opacity=".45"') + el(12, -62, 3.6, 2.2, '#e57f78', 'opacity=".45"') + line('M-5 -61 h10', '#6b3d33', 2) + '</g>';
+  }
+
+  /* the same figure a moment later in its step: only the legs, the arms and the bob move */
+  var PIVOT = [[1, ' -6 -24)'], [-1, ' 6 -24)'], [-0.8, ' -13 -45)'], [0.8, ' 13 -45)']];
+  function stride(node, phase) {
+    var s = phase === undefined ? 0 : Math.sin(phase) * 26, lift = phase === undefined ? 0 : -Math.abs(Math.cos(phase)) * 2.5, key = s.toFixed(1) + ' ' + lift.toFixed(1);
+    if (node._pose === key) return;
+    node._pose = key;
+    var p = node._parts || (node._parts = { limbs: node.querySelectorAll('.fig-limb'), body: node.querySelector('.fig-body') });
+    for (var i = 0; i < 4; i++) p.limbs[i].setAttribute('transform', 'rotate(' + (s * PIVOT[i][0]).toFixed(1) + PIVOT[i][1]);
+    p.body.setAttribute('transform', 'translate(0 ' + lift.toFixed(1) + ')');
   }
 
   function car(k) {
@@ -244,8 +255,14 @@ window.TOWN = (function () {
   function icon(id) { return ICON[id] || ''; }
   function pin(id, x, y, t) {
     var bob = Math.sin(t / 260) * 5, wave = (t / 36) % 26;
-    return el(x, y, 24, 10, 'none', 'stroke="#ffb24a" stroke-width="3"') + el(x, y, (24 + wave).toFixed(1), (10 + wave * 0.42).toFixed(1), 'none', 'stroke="#ffb24a" stroke-width="2" opacity="' + (1 - wave / 26).toFixed(2) + '"') +
-      '<g transform="translate(' + x + ' ' + (y - 118 + bob).toFixed(1) + ')">' + p('M-12 17 L0 34 L12 17z', '#ffb24a') + c(0, 0, 25, '#ffb24a', 'stroke="#fff7e6" stroke-width="3.5"') + icon(id) + '</g>';
+    return el(x, y, 24, 10, 'none', 'stroke="#ffb24a" stroke-width="3"') + el(x, y, (24 + wave).toFixed(1), (10 + wave * 0.42).toFixed(1), 'none', 'class="pin-ripple" stroke="#ffb24a" stroke-width="2" opacity="' + (1 - wave / 26).toFixed(2) + '"') +
+      '<g class="pin-bob" transform="translate(' + x + ' ' + (y - 118 + bob).toFixed(1) + ')">' + p('M-12 17 L0 34 L12 17z', '#ffb24a') + c(0, 0, 25, '#ffb24a', 'stroke="#fff7e6" stroke-width="3.5"') + icon(id) + '</g>';
+  }
+  /* the marker a moment later: the ring spreads and the pin bobs */
+  function pinStep(node, x, y, t) {
+    var wave = (t / 36) % 26, p = node._parts || (node._parts = { ripple: node.querySelector('.pin-ripple'), bob: node.querySelector('.pin-bob') });
+    p.ripple.setAttribute('rx', (24 + wave).toFixed(1)); p.ripple.setAttribute('ry', (10 + wave * 0.42).toFixed(1)); p.ripple.setAttribute('opacity', (1 - wave / 26).toFixed(2));
+    p.bob.setAttribute('transform', 'translate(' + x + ' ' + (y - 118 + Math.sin(t / 260) * 5).toFixed(1) + ')');
   }
 
   /* the floor you are not on: a plain slab over that half of the office */
@@ -255,9 +272,9 @@ window.TOWN = (function () {
     for (i = 1; i < 8; i++) s += r(x, 704 + i * 40, w, 2, '#383548');
     s += r(x + 8, 712, w - 16, 306, 'none', 'rx="8" stroke="#55516b" stroke-width="2" stroke-dasharray="9 8"');
     s += c(mid, 838, 24, '#454158') + p(up ? 'M' + mid + ' 824 l13 15 h-26z M' + (mid - 6) + ' 839 h12 v12 h-12z' : 'M' + mid + ' 852 l13 -15 h-26z M' + (mid - 6) + ' 825 h12 v12 h-12z', '#d9d4e8');
-    s += plaque(mid, 894, up ? 'UPSTAIRS' : 'DOWNSTAIRS', 14) + '<text x="' + mid + '" y="920" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" fill="#cfc9e0">' + (up ? 'FLOOR 12' : 'YOUR DESK') + '</text>';
+    s += plaque(mid, 894, up ? 'UPSTAIRS' : 'DOWNSTAIRS', 14) + '<text x="' + mid + '" y="920" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" fill="#cfc9e0">' + (up ? 'MEETING ROOM' : 'YOUR DESK') + '</text>';
     return '<g opacity="' + k.toFixed(2) + '">' + s + '</g>';
   }
 
-  return { cover: cover, town: town, lights: lights, person: person, car: car, pin: pin, icon: icon, rect: r, circle: c };
+  return { cover: cover, town: town, lights: lights, person: person, stride: stride, car: car, pin: pin, pinStep: pinStep, icon: icon, rect: r, circle: c };
 })();

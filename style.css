@@ -539,11 +539,6 @@
    ====================================================================== */
 
 /* ---------- custom cursor (desktop only) ---------- */
-#cursorDot,#cursorRing{position:fixed;top:0;left:0;pointer-events:none;z-index:999;opacity:0;transform:translate(-50%,-50%)}
-#cursorDot{width:7px;height:7px;border-radius:50%;background:var(--accent);transition:opacity .3s ease, background .2s ease}
-#cursorRing{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--accent);transition:opacity .3s ease, width .22s cubic-bezier(.2,.7,.2,1), height .22s cubic-bezier(.2,.7,.2,1), border-color .2s ease}
-body.cursor-on #cursorDot,body.cursor-on #cursorRing{opacity:.9}
-#cursorRing.is-big{width:56px;height:56px;border-color:var(--paper)}
 @media(pointer:coarse),(max-width:760px){#cursorDot,#cursorRing{display:none!important}}
 
 /* ---------- scene wipe transition ---------- */

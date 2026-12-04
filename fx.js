@@ -1,4 +1,4 @@
-/* fx.js: cursor light, card spotlight, colour-bar chapter wipe. Nothing here is needed to read the site;
+/* fx.js: card spotlight, resting hidden drawings, colour-bar chapter wipe. Nothing here is needed to read the site;
    it is all skipped for reduced motion and on touch screens. */
 (function () {
   'use strict';
@@ -20,37 +20,27 @@
   }
 
 
-  /* ---- cursor: a dot that sticks to the pointer and a spectrum ring that follows it ----
-     Only for mouse and trackpad, off for reduced motion, hidden until the first move, and the
-     real cursor comes back over text fields, colour pickers and sliders. */
-  var fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var dotEl = document.getElementById('cursorDot'), ringEl = document.getElementById('cursorRing');
-  if (!reduce && fine && dotEl && ringEl) {
-    var tx = 0, ty = 0, rx = 0, ry = 0, spin = 0, on = false, running = false;
-    var NATIVE = 'input,textarea,select,[contenteditable="true"],.ct-pick';
-    var HOVER = 'a,button,[role="button"],summary,label,.choice,.field,.wipe,.dig-tile,.vcard,.psimrow,.pal-steps li,input[type=range],input[type=color],.switch';
-    function frame() {
-      rx += (tx - rx) * 0.2; ry += (ty - ry) * 0.2;
-      ringEl.style.transform = 'translate3d(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px,0)';
-      if (Math.abs(tx - rx) > 0.15 || Math.abs(ty - ry) > 0.15) requestAnimationFrame(frame); else running = false;
+  /* ---- moving drawings only run where they can be seen ----
+     The scene pictures keep animating even while their page is hidden, which slows everything else. */
+  function rest() {
+    var covered = document.body.classList.contains('town-open');
+    var all = document.querySelectorAll('svg');
+    for (var i = 0; i < all.length; i++) {
+      var s = all[i];
+      if (!s.pauseAnimations || s.ownerSVGElement || !s.querySelector('animate,animateTransform,animateMotion,set,use')) continue;
+      var page = s.closest('.screen');
+      /* the zero-size drawing at the top of the page only holds shared figures: it never needs to move itself */
+      if (!covered && (page ? page.classList.contains('active') : s.getBoundingClientRect().width > 0)) s.unpauseAnimations();
+      else s.pauseAnimations();
     }
-    function show(v) { document.body.classList.toggle('cursor-on', v); on = v; }
-    document.addEventListener('pointermove', function (e) {
-      if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
-      tx = e.clientX; ty = e.clientY;
-      dotEl.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0)';
-      if (!on) { rx = tx; ry = ty; show(true); }
-      var t = e.target, el = t && t.closest ? t : null;
-      var native = !!(el && el.closest(NATIVE));
-      document.body.classList.toggle('cursor-native', native);
-      document.body.classList.toggle('cursor-ringless', !!(el && el.closest('#topnav')));
-      ringEl.classList.toggle('is-big', !native && !!(el && el.closest(HOVER)));
-      if (!running) { running = true; requestAnimationFrame(frame); }
-    }, { passive: true });
-    document.addEventListener('pointerdown', function () { ringEl.classList.add('is-down'); }, { passive: true });
-    document.addEventListener('pointerup', function () { ringEl.classList.remove('is-down'); }, { passive: true });
-    document.documentElement.addEventListener('mouseleave', function () { show(false); });
-    window.addEventListener('blur', function () { show(false); });
+  }
+  if (window.MutationObserver) {
+    var queued = 0, later = function () { if (!queued) queued = setTimeout(function () { queued = 0; rest(); }, 60); };
+    var watch = new MutationObserver(later);
+    var pages = document.querySelectorAll('.screen');
+    for (var p = 0; p < pages.length; p++) watch.observe(pages[p], { attributes: true, attributeFilter: ['class'] });
+    watch.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    rest(); setTimeout(rest, 3600);
   }
 
 
