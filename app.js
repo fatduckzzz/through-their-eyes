@@ -68,7 +68,7 @@
     /* 单页切屏时 IntersectionObserver 只看得到当前这一屏，
        这里补记一次，保证 sectionsSeen 覆盖真实的浏览路径 */
   }
-  window.TTE_APP={ show:function(id){ show(id); }, onShow:function(fn){ showHooks.push(fn); }, getType:function(){ return state.type; }, getStats:function(){ return {frictions:state.frictions, correct:state.correct, guesses:state.guesses}; },
+  window.TTE_APP={ show:function(id){ show(id); }, onShow:function(fn){ showHooks.push(fn); }, getType:function(){ return state.type; }, setVision:function(type,hidden){ if(['deutan','protan','tritan','achro'].indexOf(type)>=0) assign(type,hidden); }, getStats:function(){ return {frictions:state.frictions, correct:state.correct, guesses:state.guesses}; },
     isHidden:function(){ return !!state.hidden; },
     /* the walked day (town-link.js) hands its result back here, and the data follows */
     finishDay:function(r){
