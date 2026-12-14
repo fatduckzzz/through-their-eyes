@@ -133,10 +133,10 @@
   }
 
   document.querySelectorAll('.vcard').forEach(function(c){ c.addEventListener('click',function(){
-    assign(c.getAttribute('data-type'),false); show('brief');
+    assign(c.getAttribute('data-type'),false); show('w');
   }); });
   document.getElementById('surpriseBtn').addEventListener('click',function(){
-    assign(randomType(false), true); show('brief');
+    assign(randomType(false), true); show('w');
   });
   document.getElementById('sceneByScene').addEventListener('click',function(){ show('choose'); });
   /* 实验室里的切换只改当前显示，不动已记录的分配类型 */
