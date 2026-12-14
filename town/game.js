@@ -814,6 +814,20 @@
   location.search.slice(1).split('&').forEach(function (p) { var kv = p.split('='); if (kv[0]) QUERY[kv[0]] = kv[1] || ''; });
   var EMBED = QUERY.embed === '1' && window.parent !== window;
   function tell(msg) { window.parent.postMessage(msg, '*'); }
+  if (EMBED) {
+    [].forEach.call(document.querySelectorAll('#start [data-type]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var type = btn.getAttribute('data-type'), selected = type;
+        if (type === 'secret') {
+          var r = Math.random();
+          selected = r < 0.55 ? 'deutan' : r < 0.85 ? 'protan' : r < 0.95 ? 'tritan' : 'achro';
+          window.setTimeout(function () { tell({ tte: 'type', type: selected, hidden: true }); }, 0);
+        } else {
+          tell({ tte: 'type', type: selected, hidden: false });
+        }
+      });
+    });
+  }
   function handBack() { SOUND.quiet(); tell({ tte: 'done', frictions: S.friction, correct: S.right, guesses: S.guesses, shirt: (S.did.w && S.did.w.pick) || null, reply: (S.did.f && S.did.f.reply) || null }); }
   /* browsers let sound start only from the player's own tap or key */
   ['pointerup', 'keydown', 'click'].forEach(function (n) { document.addEventListener(n, function () { if (!$('game').hidden) SOUND.start(); }, true); });
@@ -823,3 +837,4 @@
   }
   window.FREE_GAME = { calm: function () { pace.slow = true; }, state: function () { return S; }, route: route, open: openScene, spot: SPOT, step: step, onPath: onPath, paint: function () { view.snap = true; camTo(0, 0); paintTown(); hud(); todo(); }, reveal: function () { return both; }, view: function () { return view; } };
 })();
+
